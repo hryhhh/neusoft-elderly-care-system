@@ -7,10 +7,13 @@
 
         <el-select v-if="props.module.resource === 'users'" v-model="query.role" placeholder="选择角色" clearable
           style="width: 150px" @change="load">
-          <el-option label="管理员" value="ROLE_ADMIN" />
-          <el-option label="健康管家" value="ROLE_MANAGER" />
-          <el-option label="护士" value="ROLE_NURSE" />
-          <el-option label="入住老人" value="ROLE_USER" />
+          <el-option label="系统管理员" value="ROLE_ADMIN" />
+          <el-option label="院长" value="ROLE_SUPERVISOR" />
+          <el-option label="护理主管" value="ROLE_MANAGER" />
+          <el-option label="护理员" value="ROLE_NURSE" />
+          <el-option label="社工" value="ROLE_SOCIAL_WORKER" />
+          <el-option label="财务" value="ROLE_FINANCE" />
+          <el-option label="家属" value="ROLE_USER" />
         </el-select>
 
         <el-select v-if="props.module.resource === 'users'" v-model="query.enabled" placeholder="账号状态" clearable
@@ -81,6 +84,8 @@
             <span v-if="field.prop === 'role'">{{ roleFormatter(row.role) }}</span>
             <span v-else-if="field.prop === 'enabled'">{{ enabledFormatter(row.enabled) }}</span>
             <span v-else-if="field.prop === 'checkedIn'">{{ checkedInFormatter(row.checkedIn) }}</span>
+            <span v-else-if="field.prop === 'featureCode'">{{ featureCodeFormatter(row.featureCode) }}</span>
+            <span v-else-if="field.prop === 'bizType'">{{ bizTypeFormatter(row.bizType) }}</span>
             <span v-else-if="yesNoFields.includes(field.prop)">{{ row[field.prop] === 1 ? '是' : '否' }}</span>
             <span v-else-if="field.prop === 'serviceId'">{{ row.serviceName || '-' }}</span>
             <span v-else-if="field.prop === 'customerId'">{{ row.customerName || '-' }}</span>
@@ -201,6 +206,8 @@
           <el-tag :type="detail.checkedIn === 1 ? 'success' : 'info'" size="small" round>{{
             checkedInFormatter(detail.checkedIn) }}</el-tag>
         </template>
+        <template v-else-if="field.prop === 'featureCode'">{{ featureCodeFormatter(detail.featureCode) }}</template>
+        <template v-else-if="field.prop === 'bizType'">{{ bizTypeFormatter(detail.bizType) }}</template>
         <template v-else-if="yesNoFields.includes(field.prop)">
           <el-tag :type="detail[field.prop] === 1 ? 'success' : 'info'" size="small" round>{{ detail[field.prop] === 1 ? '是' : '否' }}</el-tag>
         </template>
@@ -231,14 +238,15 @@ import { createApi, deleteApi, pageApi, updateApi, outingReturnApi, nursingConfi
 import { useUserStore } from '../stores/user'
 import {
   toFields, roleFormatter, enabledFormatter, checkedInFormatter,
+  featureCodeFormatter, bizTypeFormatter,
   searchHints, dropdownSources, getExtraColumns
 } from './moduleConfig'
 
 const userStore = useUserStore()
 const props = defineProps({ module: { type: Object, required: true } })
 
-// 老人（ROLE_USER）只读：隐藏新增/编辑/删除按钮
-const readOnly = computed(() => userStore.role === 'ROLE_USER')
+// 家属（R_FAMILY）只读：隐藏新增/编辑/删除按钮；hasRole 兼容新旧角色码
+const readOnly = computed(() => userStore.hasRole(['R_FAMILY']))
 
 const searchPlaceholder = computed(() => searchHints[props.module.resource] || '输入关键字搜索')
 
@@ -279,7 +287,7 @@ const loadAllDropdowns = async () => {
   let outingCustomerIds = new Set()
   if (props.module.resource === 'outings') {
     try {
-      const outingRes = await pageApi('outings', { current: 1, size: 500 })
+      const outingRes = await pageApi('outings', { current: 1, size: 500 }, { silent: true })
       outingCustomerIds = new Set((outingRes.records || []).filter(o => o.status === '外出中').map(o => o.customerId))
     } catch (err) {
       console.error('加载外出中客户列表失败', err)
@@ -290,7 +298,7 @@ const loadAllDropdowns = async () => {
     try {
       const params = { current: 1, size: 500 }
       if (config.params) Object.assign(params, config.params)
-      const res = await pageApi(config.resource, params)
+      const res = await pageApi(config.resource, params, { silent: true })
       if (destroyed.value) return
       results[config.prop] = (res.records || []).map(item => {
         const opt = {
@@ -640,9 +648,18 @@ const visibleRowActions = (row) => (readOnly.value ? [] : rowActionsFor.value.fi
 
 const actionColumnWidth = computed(() => {
   if (readOnly.value) return 100
-  const extra = rowActionsFor.value.length
-  const base = props.module.resource === 'outings' || props.module.resource === 'nursing-records' ? 300 : 220
-  return base + extra * 84
+  // 按“数据行中同时可见”的操作按钮估算宽度（含详情/编辑/删除），避免按配置总数预留过宽
+  const fixed = 3 * 68 + 24
+  const btn = (label) => label.length * 14 + 38
+  let maxW = 0
+  for (const row of rows.value) {
+    const w = visibleRowActions(row).reduce((sum, act) => sum + btn(act.label), 0)
+    if (w > maxW) maxW = w
+  }
+  // 数据未加载时按配置总数兜底
+  if (!maxW) maxW = rowActionsFor.value.reduce((sum, act) => sum + btn(act.label), 0)
+  const specials = props.module.resource === 'outings' || props.module.resource === 'nursing-records' ? 90 : 0
+  return Math.min(fixed + maxW + specials, 640)
 })
 
 async function runRowAction(row, act) {
@@ -681,7 +698,14 @@ async function generateReminders() {
   generateLoading.value = true
   try {
     const res = await feeReminderGenerateApi()
-    ElMessage.success(`已生成 ${res?.created ?? 0} 条催缴提醒`)
+    const { created = 0, scanned = 0, existing = 0 } = res || {}
+    if (created > 0) {
+      ElMessage.success(`已生成 ${created} 条催缴提醒（扫描到 ${scanned} 笔未结清账单）`)
+    } else if (scanned > 0) {
+      ElMessage.info(`扫描到 ${scanned} 笔未结清账单，均已存在催缴提醒，无新增`)
+    } else {
+      ElMessage.info('当前无未结清账单，无需生成催缴名单')
+    }
     await load()
   } catch (err) {
     ElMessage.error(err?.response?.data?.message || '生成失败')
@@ -738,7 +762,8 @@ async function exportExcel() {
 // ★ 改动点：onMounted 加载表格数据；含关联字段的模块同时预取下拉数据，供表格列把 ID 解析成名称
 onMounted(() => {
   load()
-  if (dropdownSources[props.module.resource]) loadAllDropdowns()
+  // 只读角色（家属）跳过预取：无新增/编辑操作，且其无权访问部分下拉源接口
+  if (dropdownSources[props.module.resource] && !readOnly.value) loadAllDropdowns()
 })
 
 // ★ 改动点：切换模块时重置下拉缓存；含关联字段的模块重新预取
@@ -750,7 +775,7 @@ watch(() => props.module.resource, async () => {
   dropdownData.value = {}
   dropdownLoaded.value = false          // 切换模块时重置下拉缓存
   load()
-  if (dropdownSources[props.module.resource]) loadAllDropdowns()
+  if (dropdownSources[props.module.resource] && !readOnly.value) loadAllDropdowns()
 })
 
 // 组件销毁时标记，防止异步操作更新已销毁的组件

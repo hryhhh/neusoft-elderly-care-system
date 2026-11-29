@@ -89,7 +89,7 @@ public class CustomerController extends BaseCrudController<Customer> {
 
     @Operation(summary = "归档档案检索", description = "按权限分页调阅退住/转介历史档案（管理端）")
     @GetMapping("/archive")
-    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','SUPERVISOR','SOCIAL_WORKER','FINANCE')")
     public ApiResponse<com.baomidou.mybatisplus.core.metadata.IPage<Customer>> archive(PageQuery query) {
         LambdaQueryWrapper<Customer> w = new LambdaQueryWrapper<>();
         w.in(Customer::getStatus, "退住", "转介");
@@ -105,7 +105,7 @@ public class CustomerController extends BaseCrudController<Customer> {
 
     @Operation(summary = "归档档案调阅", description = "查看归档档案详情并写入调阅审计留痕")
     @GetMapping("/archive/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','SUPERVISOR','SOCIAL_WORKER','FINANCE')")
     public ApiResponse<Customer> archiveDetail(@org.springframework.web.bind.annotation.PathVariable Long id) {
         Customer customer = customerService.getById(id);
         if (customer == null) {
@@ -125,5 +125,24 @@ public class CustomerController extends BaseCrudController<Customer> {
             // 审计失败不阻断调阅
         }
         return ApiResponse.success(customer);
+    }
+
+    // ===== 显式覆写继承的 CRUD 端点：Spring Security 仅在方法声明类上查找 @PreAuthorize，
+    //    不覆写时类级注解对继承方法不生效（见 default.md 权限矩阵对齐） =====
+    @Override
+    @org.springframework.web.bind.annotation.GetMapping("/page")
+    public com.neusoft.elderlycare.common.ApiResponse<com.baomidou.mybatisplus.core.metadata.IPage<Customer>> page(com.neusoft.elderlycare.common.PageQuery query) {
+        return super.page(query);
+    }
+    @Override
+    @org.springframework.web.bind.annotation.GetMapping("/export")
+    public void export(com.neusoft.elderlycare.common.PageQuery query, jakarta.servlet.http.HttpServletResponse response,
+            jakarta.servlet.http.HttpServletRequest request) throws Exception {
+        super.export(query, response, request);
+    }
+    @Override
+    @org.springframework.web.bind.annotation.GetMapping("/<built-in function id>")
+    public com.neusoft.elderlycare.common.ApiResponse<Customer> detail(@org.springframework.web.bind.annotation.PathVariable Long id) {
+        return super.detail(id);
     }
 }

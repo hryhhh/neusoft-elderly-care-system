@@ -1,6 +1,6 @@
 import request from '../utils/request'
 
-export const pageApi = (resource, params) => request.get(`/${resource}/page`, { params })
+export const pageApi = (resource, params, config = {}) => request.get(`/${resource}/page`, { params, ...config })
 export const listApi = (resource) => request.get(`/${resource}`)
 export const detailApi = (resource, id) => request.get(`/${resource}/${id}`)
 export const createApi = (resource, data) => request.post(`/${resource}`, data)

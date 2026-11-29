@@ -32,9 +32,6 @@
         <el-card v-for="i in 2" :key="i" class="chart-card" :body-style="{ padding: '20px' }">
           <el-skeleton :rows="8" animated />
         </el-card>
-        <el-card class="chart-card chart-card-wide" :body-style="{ padding: '20px' }">
-          <el-skeleton :rows="6" animated />
-        </el-card>
       </div>
     </template>
 
@@ -90,10 +87,6 @@
           <div class="chart-title">床位使用率</div>
           <div ref="bedRef" class="chart-box"></div>
         </el-card>
-        <el-card class="chart-card chart-card-wide fade-up" style="animation-delay:0.66s" :body-style="{ padding: 0 }">
-          <div class="chart-title">护理结果统计</div>
-          <div ref="nursingRef" class="chart-box"></div>
-        </el-card>
       </div>
     </template>
   </div>
@@ -117,7 +110,6 @@ const userStore = useUserStore()
 const stats = ref({})
 const trendRef = ref()
 const bedRef = ref()
-const nursingRef = ref()
 const chartInstances = ref([])
 const loading = ref(true)
 
@@ -200,7 +192,7 @@ onUnmounted(() => {
 
 // 渲染图表
 const renderCharts = () => {
-  if (!trendRef.value || !bedRef.value || !nursingRef.value) return
+  if (!trendRef.value || !bedRef.value) return
   chartInstances.value.forEach(c => c.dispose())
   chartInstances.value = []
 
@@ -288,59 +280,6 @@ const renderCharts = () => {
     })
   }
   chartInstances.value.push(bedChart)
-
-  // ── 护理结果柱状图 ──
-  const nursingChart = echarts.init(nursingRef.value)
-  const nursingData = stats.value.nursingStats || []
-  nursingChart.setOption({
-    tooltip: { trigger: 'axis', ...tipStyle },
-    grid: { left: 48, right: 24, bottom: 28, top: 16 },
-    xAxis: {
-      type: 'category',
-      data: nursingData.map(i => i.name),
-      axisTick: { show: false },
-      axisLine: { lineStyle: { color: '#e8e8e8' } },
-      axisLabel: { color: '#888', fontSize: 12, margin: 12 }
-    },
-    yAxis: {
-      type: 'value',
-      axisTick: { show: false },
-      axisLine: { show: false },
-      axisLabel: { color: '#888', fontSize: 12 },
-      splitLine: { lineStyle: { color: '#f0f0f0', type: 'dashed' } }
-    },
-    series: [{
-      type: 'bar',
-      data: nursingData.map(i => i.value),
-      barWidth: '35%',
-      itemStyle: {
-        borderRadius: [8, 8, 0, 0],
-        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-          { offset: 0, color: '#2f6f62' },
-          { offset: 1, color: '#68a090' }
-        ])
-      },
-      emphasis: {
-        itemStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: '#275d52' },
-            { offset: 1, color: '#2f6f62' }
-          ])
-        }
-      },
-      animationDelay: (idx) => idx * 120,
-      animationDuration: 800,
-      animationEasing: 'cubicOut'
-    }]
-  })
-  if (nursingData.length === 0) {
-    nursingChart.showLoading({
-      text: '暂无数据', color: '#2f6f62', textColor: '#888',
-      maskColor: 'rgba(255,255,255,0.85)',
-      fontSize: 14, showSpinner: false
-    })
-  }
-  chartInstances.value.push(nursingChart)
 }
 
 const handleResize = () => {
@@ -511,10 +450,6 @@ const handleResize = () => {
   border-radius: 22px;
   box-shadow: 0 2px 12px rgba(47, 111, 98, 0.06);
   overflow: hidden;
-}
-
-.chart-card-wide {
-  grid-column: 1 / -1;
 }
 
 .chart-title {

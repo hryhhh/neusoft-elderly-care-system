@@ -215,7 +215,7 @@ public abstract class BaseCrudController<T> {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "查询成功"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "数据不存在")
     })
-    @GetMapping("/{id}")
+    @org.springframework.web.bind.annotation.GetMapping("/<built-in function id>")
     public com.neusoft.elderlycare.common.ApiResponse<T> detail(
             @Parameter(description = "数据ID", required = true, example = "1") @PathVariable Long id) {
         T entity = service().getById(id);

@@ -92,7 +92,7 @@
               </el-avatar>
               <div class="user-meta">
                 <span class="user-name">{{ userStore.user?.name }}</span>
-                <span class="user-role">{{ roleName }}</span>
+                <span class="user-role">{{ roleName }}<template v-if="userStore.dataScope"> · {{ scopeName }}</template></span>
               </div>
             </div>
             <template #dropdown>
@@ -153,6 +153,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { menuGroups } from '../router'
+import { roleName as roleNameOf, dataScopeName } from '../constants/roles'
 import { useUserStore } from '../stores/user'
 import request from '../utils/request'
 import {
@@ -236,21 +237,15 @@ onBeforeUnmount(() => {
   if (noticeTimer) clearInterval(noticeTimer)
 })
 
-const roleName = computed(() => ({
-  ROLE_ADMIN: '管理员',
-  ROLE_SUPERVISOR: '院长',
-  ROLE_MANAGER: '健康管家',
-  ROLE_NURSE: '护士',
-  ROLE_SOCIAL_WORKER: '社工',
-  ROLE_FINANCE: '财务',
-  ROLE_USER: '家属'
-}[userStore.role] || '未知'))
+// 新版角色明细显示名（兼容新旧两套角色码），并在角标展示数据范围
+const roleName = computed(() => roleNameOf(userStore.role) || '未知')
+const scopeName = computed(() => dataScopeName(userStore.dataScope))
 
 const filteredMenuGroups = computed(() =>
   menuGroups
     .map(group => ({
       ...group,
-      children: group.children.filter(item => item.roles.includes(userStore.role))
+      children: group.children.filter(item => userStore.hasRole(item.roles))
     }))
     .filter(group => group.children.length > 0)
 )

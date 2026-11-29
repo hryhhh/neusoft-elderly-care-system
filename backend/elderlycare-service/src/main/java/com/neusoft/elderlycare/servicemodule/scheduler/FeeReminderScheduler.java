@@ -30,8 +30,9 @@ public class FeeReminderScheduler {
             return;
         }
         try {
-            int created = feeReminderService.generateReminders();
-            log.info("[FeeReminderScheduler] 每日欠费扫描完成: created={}", created);
+            FeeReminderServiceImpl.GenerateResult result = feeReminderService.generateReminders();
+            log.info("[FeeReminderScheduler] 每日欠费扫描完成: scanned={}, existing={}, created={}",
+                    result.scanned(), result.existing(), result.created());
         } finally {
             sysLockService.release(LOCK_KEY, LOCK_HOLDER);
         }

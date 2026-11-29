@@ -44,4 +44,34 @@ public class ShiftAssignmentController extends BaseCrudController<ShiftAssignmen
         assignment.setStatus("已出勤");
         return ApiResponse.success(shiftAssignmentService.updateById(assignment) ? assignment : null);
     }
+
+    // ===== 显式覆写继承的 CRUD 端点：Spring Security 仅在方法声明类上查找 @PreAuthorize，
+    //    不覆写时类级注解对继承方法不生效（见 default.md 权限矩阵对齐） =====
+    @Override
+    @org.springframework.web.bind.annotation.GetMapping("/export")
+    public void export(com.neusoft.elderlycare.common.PageQuery query, jakarta.servlet.http.HttpServletResponse response,
+            jakarta.servlet.http.HttpServletRequest request) throws Exception {
+        super.export(query, response, request);
+    }
+    @Override
+    @org.springframework.web.bind.annotation.GetMapping("/<built-in function id>")
+    public com.neusoft.elderlycare.common.ApiResponse<ShiftAssignment> detail(@org.springframework.web.bind.annotation.PathVariable Long id) {
+        return super.detail(id);
+    }
+    @Override
+    @org.springframework.web.bind.annotation.PostMapping
+    public com.neusoft.elderlycare.common.ApiResponse<Boolean> create(@org.springframework.web.bind.annotation.RequestBody ShiftAssignment body) {
+        return super.create(body);
+    }
+    @Override
+    @org.springframework.web.bind.annotation.PutMapping("/{id}")
+    public com.neusoft.elderlycare.common.ApiResponse<Boolean> update(@org.springframework.web.bind.annotation.PathVariable Long id,
+            @org.springframework.web.bind.annotation.RequestBody ShiftAssignment body) {
+        return super.update(id, body);
+    }
+    @Override
+    @org.springframework.web.bind.annotation.DeleteMapping("/{id}")
+    public com.neusoft.elderlycare.common.ApiResponse<Boolean> delete(@org.springframework.web.bind.annotation.PathVariable Long id) {
+        return super.delete(id);
+    }
 }

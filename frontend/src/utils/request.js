@@ -23,7 +23,8 @@ request.interceptors.response.use(
     }
     const result = response.data
     if (result.code !== 200) {
-      ElMessage.error(result.message || '请求失败')
+      // silent 请求（如下拉数据预取）失败不弹提示，由调用方静默降级
+      if (!response.config.silent) ElMessage.error(result.message || '请求失败')
       return Promise.reject(new Error(result.message))
     }
     return result.data
@@ -40,11 +41,15 @@ request.interceptors.response.use(
       return Promise.reject(error)
     }
     if (error.response?.status === 403) {
-      ElMessage.error('无权限访问该功能')
+      if (!error.config?.silent) ElMessage.error('无权限访问该功能')
       return Promise.reject(error)
     }
     // blob 响应的错误需要读取 JSON 内容
     if (error.response?.config?.responseType === 'blob' && error.response?.data) {
+      return Promise.reject(error)
+    }
+    // silent 请求：其余错误（超时/网络/5xx）同样不弹提示
+    if (error.config?.silent) {
       return Promise.reject(error)
     }
     if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {

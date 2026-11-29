@@ -40,12 +40,10 @@
       </el-form>
 
       <div class="hint">
-        <div class="hint-title">演示账号</div>
-        <div class="hint-row"><span>管理员</span><code>13800000000</code></div>
-        <div class="hint-row"><span>健康管家</span><code>13800000001</code></div>
-        <div class="hint-row"><span>护士</span><code>13900000100</code></div>
-        <div class="hint-row"><span>入住老人</span><code>13800000002</code></div>
-        <div class="hint-row"><span>密码</span><code>123456</code></div>
+        <div class="hint-title">演示账号（点击自动填充，密码均为 123456）</div>
+        <div v-for="acc in demoAccounts" :key="acc.phone" class="hint-row demo-row" @click="fillAccount(acc)">
+          <span>{{ acc.name }}</span><code>{{ acc.phone }}</code>
+        </div>
       </div>
 
       <router-link to="/register" class="auth-link">
@@ -67,24 +65,40 @@ const userStore = useUserStore()
 const formRef = ref()
 const loading = ref(false)
 const form = reactive({ phone: '13800000000', password: '123456' })
+
+// 新版 RBAC 七角色演示账号（与 sys_role 对应，密码均为 123456）
+const demoAccounts = [
+  { name: '系统管理员', phone: '13800000000' },
+  { name: '院长', phone: '13900000020' },
+  { name: '护理主管', phone: '13800000001' },
+  { name: '护理员', phone: '13900000111' },
+  { name: '社工', phone: '13900000021' },
+  { name: '家属', phone: '13800000002' },
+  { name: '财务', phone: '13900000022' }
+]
+
+function fillAccount(acc) {
+  form.phone = acc.phone
+  form.password = '123456'
+}
 const rules = {
   phone: [{ required: true, message: '请输入手机号', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
 }
 
 const submit = async () => {
-  if (!formRef.value) return
-  try {
-    await formRef.value.validate()
-  } catch { return }
+  // 防并发重复提交：按钮 :loading 只能挡住点击，密码框的 @keyup.enter 可绕过；
+  // loading 必须在入口同步置位（先于异步校验），否则两次调用会在校验期间交错通过
+  if (!formRef.value || loading.value) return
   loading.value = true
   try {
+    await formRef.value.validate()
     await userStore.login({ phone: form.phone.trim(), password: form.password.trim() })
     ElMessage.success('登录成功')
-    const defaultPath = userStore.role === 'ROLE_USER' ? '/customers' : '/dashboard'
+    const defaultPath = userStore.hasRole(['R_FAMILY']) ? '/fee-bills' : '/dashboard'
     router.push(defaultPath)
-  } catch (err) {
-    // 错误已在 request.js 拦截器中统一处理，此处不再重复提示
+  } catch {
+    // 校验失败由表单组件提示；登录失败已在 request.js 拦截器中统一处理
   } finally {
     loading.value = false
   }
@@ -244,6 +258,8 @@ h1 .h1-sub {
   font-size: 13px;
 }
 
+.demo-row { cursor: pointer; transition: background 0.2s ease; }
+.demo-row:hover { background: rgba(47, 111, 98, 0.06); border-radius: 8px; }
 .hint-row {
   display: flex;
   justify-content: space-between;

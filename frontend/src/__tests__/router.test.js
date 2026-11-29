@@ -31,45 +31,67 @@ describe('router / menuGroups', () => {
     const allItems = menuGroups.flatMap(g => g.children)
 
     it('ROLE_ADMIN 应能访问所有菜单', () => {
-      const adminItems = allItems.filter(item => item.roles.includes('ROLE_ADMIN'))
+      const adminItems = allItems.filter(item => item.roles.includes('R_ADMIN'))
       expect(adminItems.length).toBe(allItems.length)
     })
 
-    it('ROLE_USER 不应看到仪表盘', () => {
+    it('家属（R_FAMILY）不应看到仪表盘', () => {
       const dashboard = allItems.find(item => item.path === 'dashboard')
       expect(dashboard).toBeDefined()
-      expect(dashboard.roles).not.toContain('ROLE_USER')
+      expect(dashboard.roles).not.toContain('R_FAMILY')
     })
 
-    it('ROLE_USER 不应看到用户管理', () => {
+    it('家属（R_FAMILY）不应看到用户管理', () => {
       const users = allItems.find(item => item.path === 'users')
       expect(users).toBeDefined()
-      expect(users.roles).not.toContain('ROLE_USER')
+      expect(users.roles).not.toContain('R_FAMILY')
     })
 
-    it('ROLE_USER 不应看到床位管理', () => {
+    it('家属（R_FAMILY）不应看到床位管理', () => {
       const beds = allItems.find(item => item.path === 'beds')
       expect(beds).toBeDefined()
-      expect(beds.roles).not.toContain('ROLE_USER')
+      expect(beds.roles).not.toContain('R_FAMILY')
     })
 
-    it('ROLE_NURSE 应能访问仪表盘', () => {
+    it('会计（R_FINANCE）不应看到老人档案分组菜单', () => {
+      ['assessments', 'care-level-changes', 'family-contacts', 'medications', 'archived-customers'].forEach(p => {
+        const item = allItems.find(i => i.path === p)
+        expect(item).toBeDefined()
+        expect(item.roles, `${p} 不应包含 R_FINANCE`).not.toContain('R_FINANCE')
+      })
+    })
+
+    it('家属（R_FAMILY）不应看到入住管理与老人档案菜单', () => {
+      ['customers', 'assessments', 'care-level-changes', 'family-contacts', 'medications', 'archived-customers'].forEach(p => {
+        const item = allItems.find(i => i.path === p)
+        expect(item).toBeDefined()
+        expect(item.roles, `${p} 不应包含 R_FAMILY`).not.toContain('R_FAMILY')
+      })
+    })
+
+    it('家属（R_FAMILY）应能访问月度账单', () => {
+      const feeBills = allItems.find(item => item.path === 'fee-bills')
+      expect(feeBills).toBeDefined()
+      expect(feeBills.roles).toContain('R_FAMILY')
+    })
+
+    it('护理员（R_CAREGIVER）应能访问仪表盘', () => {
       const dashboard = allItems.find(item => item.path === 'dashboard')
-      expect(dashboard.roles).toContain('ROLE_NURSE')
+      expect(dashboard.roles).toContain('R_CAREGIVER')
     })
 
-    it('ROLE_NURSE 应能访问护理记录', () => {
+    it('护理员（R_CAREGIVER）应能访问护理记录', () => {
       const nursingRecords = allItems.find(item => item.path === 'nursing-records')
-      expect(nursingRecords.roles).toContain('ROLE_NURSE')
+      expect(nursingRecords.roles).toContain('R_CAREGIVER')
     })
 
-    it('用户管理仅限 ROLE_ADMIN', () => {
+    it('用户管理仅限管理员和院长', () => {
       const users = allItems.find(item => item.path === 'users')
-      expect(users.roles).toEqual(['ROLE_ADMIN'])
+      expect(users.roles).toEqual(['R_ADMIN', 'R_SUPERVISOR'])
     })
 
     it('角色值应为合法格式', () => {
-      const validRoles = ['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_NURSE', 'ROLE_USER']
+      const validRoles = ['R_ADMIN', 'R_SUPERVISOR', 'R_NURSE_MANAGER', 'R_CAREGIVER', 'R_SOCIAL_WORKER', 'R_FINANCE', 'R_FAMILY']
       allItems.forEach(item => {
         item.roles.forEach(role => {
           expect(validRoles, `非法角色 ${role} in ${item.path}`).toContain(role)
@@ -126,9 +148,9 @@ describe('router / menuGroups', () => {
       })
     })
 
-    it('知识库管理应仅限管理员和健康管家', () => {
+    it('知识库管理应仅限管理员、护理主管和院长', () => {
       const kb = allItems.find(item => item.path === 'knowledge-base')
-      expect(kb.roles).toEqual(['ROLE_ADMIN', 'ROLE_MANAGER'])
+      expect(kb.roles).toEqual(['R_ADMIN', 'R_NURSE_MANAGER', 'R_SUPERVISOR'])
     })
   })
 

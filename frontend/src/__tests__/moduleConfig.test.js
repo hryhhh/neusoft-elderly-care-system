@@ -164,10 +164,19 @@ describe('moduleConfig', () => {
 
   describe('roleFormatter', () => {
     it('应正确映射所有角色', () => {
-      expect(roleFormatter('ROLE_ADMIN')).toBe('管理员')
-      expect(roleFormatter('ROLE_MANAGER')).toBe('健康管家')
-      expect(roleFormatter('ROLE_NURSE')).toBe('护士')
-      expect(roleFormatter('ROLE_USER')).toBe('入住老人')
+      // 新版角色明细（sys_role）
+      expect(roleFormatter('R_ADMIN')).toBe('系统管理员')
+      expect(roleFormatter('R_SUPERVISOR')).toBe('院长')
+      expect(roleFormatter('R_NURSE_MANAGER')).toBe('护理主管')
+      expect(roleFormatter('R_CAREGIVER')).toBe('护理员')
+      expect(roleFormatter('R_SOCIAL_WORKER')).toBe('社工')
+      expect(roleFormatter('R_FINANCE')).toBe('财务')
+      expect(roleFormatter('R_FAMILY')).toBe('家属')
+      // 兼容旧版 sys_user.role 码
+      expect(roleFormatter('ROLE_ADMIN')).toBe('系统管理员')
+      expect(roleFormatter('ROLE_MANAGER')).toBe('护理主管')
+      expect(roleFormatter('ROLE_NURSE')).toBe('护理员')
+      expect(roleFormatter('ROLE_USER')).toBe('家属')
     })
 
     it('未知角色应原样返回', () => {

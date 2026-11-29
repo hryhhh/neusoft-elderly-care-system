@@ -65,4 +65,18 @@ public class NursingItemController extends BaseCrudController<NursingItem> {
     public ApiResponse<Boolean> delete(@org.springframework.web.bind.annotation.PathVariable Long id) {
         return super.delete(id);
     }
+
+    // ===== 显式覆写继承的 CRUD 端点：Spring Security 仅在方法声明类上查找 @PreAuthorize，
+    //    不覆写时类级注解对继承方法不生效（见 default.md 权限矩阵对齐） =====
+    @Override
+    @org.springframework.web.bind.annotation.GetMapping("/export")
+    public void export(com.neusoft.elderlycare.common.PageQuery query, jakarta.servlet.http.HttpServletResponse response,
+            jakarta.servlet.http.HttpServletRequest request) throws Exception {
+        super.export(query, response, request);
+    }
+    @Override
+    @org.springframework.web.bind.annotation.GetMapping("/<built-in function id>")
+    public com.neusoft.elderlycare.common.ApiResponse<NursingItem> detail(@org.springframework.web.bind.annotation.PathVariable Long id) {
+        return super.detail(id);
+    }
 }

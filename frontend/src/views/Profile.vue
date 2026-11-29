@@ -80,6 +80,10 @@
       <el-descriptions-item label="角色">
         <el-tag :type="roleTagType" size="small" round>{{ roleName }}</el-tag>
       </el-descriptions-item>
+      <el-descriptions-item label="角色说明">{{ roleDesc || '-' }}</el-descriptions-item>
+      <el-descriptions-item label="数据范围">
+        <el-tag size="small" type="success" effect="plain">{{ scopeName }}</el-tag>
+      </el-descriptions-item>
       <el-descriptions-item label="注册时间" :span="2">{{ userStore.user?.createTime || '-' }}</el-descriptions-item>
     </el-descriptions>
 
@@ -109,25 +113,27 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
 import { useUserStore } from '../stores/user'
+import { roleName as roleNameOf, roleDetail, dataScopeName } from '../constants/roles'
 import { changePassword } from '../api/auth'
 import { Iphone, User, Calendar, Clock } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 
 const userStore = useUserStore()
 
-const roleName = computed(() => ({
-  ROLE_ADMIN: '系统管理员',
-  ROLE_MANAGER: '健康管家',
-  ROLE_NURSE: '护士',
-  ROLE_USER: '入住老人'
-}[userStore.role] || '未知角色'))
+// 新版角色明细（兼容新旧两套角色码）
+const roleName = computed(() => roleNameOf(userStore.role) || '未知角色')
+const roleDesc = computed(() => roleDetail(userStore.role)?.desc || '')
+const scopeName = computed(() => dataScopeName(userStore.dataScope))
 
 const roleTagType = computed(() => ({
-  ROLE_ADMIN: 'danger',
-  ROLE_MANAGER: 'success',
-  ROLE_NURSE: 'warning',
-  ROLE_USER: 'info'
-}[userStore.role] || ''))
+  R_ADMIN: 'danger',
+  R_SUPERVISOR: 'success',
+  R_NURSE_MANAGER: 'success',
+  R_CAREGIVER: 'warning',
+  R_SOCIAL_WORKER: 'primary',
+  R_FINANCE: 'warning',
+  R_FAMILY: 'info'
+}[roleDetail(userStore.role)?.code] || ''))
 
 // 修改密码
 const pwdDialogVisible = ref(false)

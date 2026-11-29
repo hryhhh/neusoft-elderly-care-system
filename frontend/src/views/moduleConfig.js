@@ -6,10 +6,13 @@ export const fieldMap = {
     ['age', '年龄', 'number', true],
     ['gender', '性别', 'select', true, ['男', '女'], '男'],
     ['role', '角色', 'select', true, [
-      { label: '管理员', value: 'ROLE_ADMIN' },
-      { label: '健康管家', value: 'ROLE_MANAGER' },
-      { label: '护士', value: 'ROLE_NURSE' },
-      { label: '入住老人', value: 'ROLE_USER' }
+      { label: '系统管理员', value: 'ROLE_ADMIN' },
+      { label: '院长', value: 'ROLE_SUPERVISOR' },
+      { label: '护理主管', value: 'ROLE_MANAGER' },
+      { label: '护理员', value: 'ROLE_NURSE' },
+      { label: '社工', value: 'ROLE_SOCIAL_WORKER' },
+      { label: '财务', value: 'ROLE_FINANCE' },
+      { label: '家属', value: 'ROLE_USER' }
     ], 'ROLE_USER'],
     ['enabled', '状态', 'select', true, [
       { label: '正常', value: 1 },
@@ -707,10 +710,33 @@ export const toFields = (resource) =>
   }))
 
 export const roleFormatter = (role) => {
-  const map = { ROLE_ADMIN: '管理员', ROLE_MANAGER: '健康管家', ROLE_NURSE: '护士', ROLE_USER: '入住老人' }
+  // 新版角色明细（sys_role）优先，兼容旧版 sys_user.role 单角色列
+  const map = {
+    R_ADMIN: '系统管理员', ROLE_ADMIN: '系统管理员',
+    R_SUPERVISOR: '院长', ROLE_SUPERVISOR: '院长',
+    R_NURSE_MANAGER: '护理主管', ROLE_MANAGER: '护理主管',
+    R_CAREGIVER: '护理员', ROLE_NURSE: '护理员',
+    R_SOCIAL_WORKER: '社工', ROLE_SOCIAL_WORKER: '社工',
+    R_FINANCE: '财务', ROLE_FINANCE: '财务',
+    R_FAMILY: '家属', ROLE_USER: '家属'
+  }
   return map[role] || role
 }
 
 export const enabledFormatter = (enabled) => enabled === 1 ? '正常' : '禁用'
 
 export const checkedInFormatter = (checkedIn) => checkedIn === 1 ? '已入住' : '未入住'
+
+// AI 结果审计：功能编码 / 业务类型 → 中文展示（库内保持后端原编码，仅展示层映射）
+const AI_FEATURE_LABELS = {
+  'A-01': '运营问答', 'A-02': '护理记录质检', 'A-03': '入住风险评估',
+  'A-04': '关怀摘要', 'A-05': '家属沟通摘要'
+}
+export const featureCodeFormatter = (code) =>
+  AI_FEATURE_LABELS[code] ? `${AI_FEATURE_LABELS[code]}（${code}）` : (code ?? '-')
+
+const AI_BIZ_TYPE_LABELS = {
+  ops_query: '运营问答', nursing_record: '护理记录', admission_risk: '入住风险评估',
+  care_summary: '关怀摘要', family_communication: '家属沟通'
+}
+export const bizTypeFormatter = (type) => AI_BIZ_TYPE_LABELS[type] || (type ?? '-')

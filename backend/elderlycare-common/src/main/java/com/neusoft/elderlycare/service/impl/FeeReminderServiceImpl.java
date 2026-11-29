@@ -42,14 +42,20 @@ public class FeeReminderServiceImpl extends ServiceImpl<FeeReminderMapper, FeeRe
     }
 
     /**
+     * 生成结果：scanned=扫描到的未结清账单数，existing=已存在提醒（幂等跳过）数，created=本次新建数
+     */
+    public record GenerateResult(int scanned, int existing, int created) {}
+
+    /**
      * 扫描未结清账单生成催缴名单（幂等，可重复执行/定时触发）。
-     * @return 本次新生成的提醒条数
+     * @return scanned/existing/created 计数
      */
     @Transactional
-    public int generateReminders() {
+    public GenerateResult generateReminders() {
         List<FeeBill> unpaidBills = feeBillService.list(new LambdaQueryWrapper<FeeBill>()
                 .in(FeeBill::getStatus, FeeBillServiceImpl.STATUS_PENDING_PAY, FeeBillServiceImpl.STATUS_PARTIAL)
                 .gt(FeeBill::getUnpaidAmount, BigDecimal.ZERO));
+        int existing = 0;
         int created = 0;
         LocalDateTime now = LocalDateTime.now();
         for (FeeBill bill : unpaidBills) {
@@ -58,6 +64,7 @@ public class FeeReminderServiceImpl extends ServiceImpl<FeeReminderMapper, FeeRe
                     .in(FeeReminder::getStatus, "待确认", "已推送")
                     .count() > 0;
             if (exists) {
+                existing++;
                 continue;
             }
             LocalDateTime base = bill.getPublishedAt() != null ? bill.getPublishedAt() : bill.getCreateTime();
@@ -72,8 +79,8 @@ public class FeeReminderServiceImpl extends ServiceImpl<FeeReminderMapper, FeeRe
             save(reminder);
             created++;
         }
-        log.info("[FeeReminder] 欠费催缴扫描完成: unpaidBills={}, created={}", unpaidBills.size(), created);
-        return created;
+        log.info("[FeeReminder] 欠费催缴扫描完成: unpaidBills={}, existing={}, created={}", unpaidBills.size(), existing, created);
+        return new GenerateResult(unpaidBills.size(), existing, created);
     }
 
     private String reminderTypeOf(long agingDays) {

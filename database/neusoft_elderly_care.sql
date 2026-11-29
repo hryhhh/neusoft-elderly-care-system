@@ -2057,6 +2057,27 @@ INSERT INTO `family_feedback` (`elder_id`,`feedback_type`,`content`,`assignee_id
 SELECT 5,'投诉','家属反映晚餐口味偏咸，希望改善','4','2026-12-10 00:00:00','处理中','已与膳食组沟通调整盐量，待家属确认',0
 WHERE NOT EXISTS (SELECT 1 FROM `family_feedback` f WHERE f.elder_id=5 AND f.content LIKE '%晚餐口味偏咸%' AND f.deleted=0);
 
+-- 家属服务补充数据：覆盖演示家属账号 13800000002（张晓兰）授权的老人 1/6，
+-- 保证家属端「探视登记/沟通记录/意见投诉」三页均有可见数据
+INSERT INTO `family_visit` (`elder_id`,`visitor_name`,`relation`,`visit_time`,`headcount`,`items`,`record_by`,`deleted`)
+SELECT 1,'张晓兰','女儿','2026-11-08 09:30:00',1,'月饼/换洗衣物',4,0
+WHERE NOT EXISTS (SELECT 1 FROM `family_visit` v WHERE v.elder_id=1 AND v.visit_time='2026-11-08 09:30:00' AND v.deleted=0);
+INSERT INTO `family_visit` (`elder_id`,`visitor_name`,`relation`,`visit_time`,`headcount`,`items`,`record_by`,`deleted`)
+SELECT 6,'张晓兰','侄女','2026-11-25 14:00:00',2,'水果/保暖用品',6,0
+WHERE NOT EXISTS (SELECT 1 FROM `family_visit` v WHERE v.elder_id=6 AND v.visit_time='2026-11-25 14:00:00' AND v.deleted=0);
+INSERT INTO `family_communication` (`elder_id`,`channel`,`contact_name`,`comm_time`,`content`,`conclusion`,`handler_id`,`deleted`)
+SELECT 1,'电话','张晓兰','2026-11-26 16:30:00','询问父亲近期血压与睡眠情况','已说明血压波动已加强监测，睡眠正常',4,0
+WHERE NOT EXISTS (SELECT 1 FROM `family_communication` c WHERE c.elder_id=1 AND c.comm_time='2026-11-26 16:30:00' AND c.deleted=0);
+INSERT INTO `family_communication` (`elder_id`,`channel`,`contact_name`,`comm_time`,`content`,`conclusion`,`handler_id`,`deleted`)
+SELECT 6,'微信','张晓兰','2026-11-21 11:00:00','反映姑姑念家，希望多安排文娱活动','已登记需求，纳入下周活动计划',6,0
+WHERE NOT EXISTS (SELECT 1 FROM `family_communication` c WHERE c.elder_id=6 AND c.comm_time='2026-11-21 11:00:00' AND c.deleted=0);
+INSERT INTO `family_feedback` (`elder_id`,`feedback_type`,`content`,`assignee_id`,`deadline`,`status`,`result`,`deleted`)
+SELECT 1,'意见','建议康复活动增加太极拳课程','4','2026-12-15 00:00:00','已办结','已排入12月活动计划，邀请家属观摩',0
+WHERE NOT EXISTS (SELECT 1 FROM `family_feedback` f WHERE f.elder_id=1 AND f.content LIKE '%太极拳%' AND f.deleted=0);
+INSERT INTO `family_feedback` (`elder_id`,`feedback_type`,`content`,`assignee_id`,`deadline`,`status`,`result`,`deleted`)
+SELECT 6,'投诉','反映房间暖气不足','6','2026-12-05 00:00:00','处理中','已报修，预计本周内完成检修',0
+WHERE NOT EXISTS (SELECT 1 FROM `family_feedback` f WHERE f.elder_id=6 AND f.content LIKE '%暖气%' AND f.deleted=0);
+
 -- 质量检查
 INSERT INTO `inspection_plan` (`plan_no`,`title`,`check_type`,`plan_date`,`scope`,`checker_id`,`score`,`status`,`deleted`)
 SELECT 'Q2026-11','11月护理质量巡查','日常巡查','2026-11-26','全院',4,92.0,'已完成',0
@@ -2397,6 +2418,7 @@ SELECT '新角色绑定数(应为3)' AS check_item, COUNT(*) AS cnt FROM `user_r
 SET FOREIGN_KEY_CHECKS = 1;
 
 
+
 -- ============================================================
 -- 演示数据补充：餐饮活动 / 护理服务 / 负责区域（与 docker/mysql/init/10 同步）
 -- ============================================================
@@ -2426,27 +2448,27 @@ UPDATE `nurse_area` SET `deleted` = 1 WHERE `area_name` = '河北工程大学2c1
 -- 1. 活动计划（activity）
 -- ------------------------------------------------------------
 INSERT INTO `activity` (`title`,`activity_type`,`start_time`,`end_time`,`location`,`capacity`,`organizer_id`,`status`,`remark`,`deleted`)
-SELECT * FROM (SELECT '棋类友谊赛','文体活动','2026-11-15 09:00:00','2026-11-15 11:30:00','文娱室',16,4,'已结束','象棋、跳棋分组循环赛',0) t
+SELECT '棋类友谊赛','文体活动','2026-11-15 09:00:00','2026-11-15 11:30:00','文娱室',16,4,'已结束','象棋、跳棋分组循环赛',0
 WHERE NOT EXISTS (SELECT 1 FROM `activity` a WHERE a.`title`='棋类友谊赛' AND a.`deleted`=0);
 
 INSERT INTO `activity` (`title`,`activity_type`,`start_time`,`end_time`,`location`,`capacity`,`organizer_id`,`status`,`remark`,`deleted`)
-SELECT * FROM (SELECT '怀旧老歌会','心理慰藉','2026-11-26 15:00:00','2026-11-26 16:30:00','活动大厅',25,5,'已结束','演唱六七十年代经典歌曲，唤起美好回忆',0) t
+SELECT '怀旧老歌会','心理慰藉','2026-11-26 15:00:00','2026-11-26 16:30:00','活动大厅',25,5,'已结束','演唱六七十年代经典歌曲，唤起美好回忆',0
 WHERE NOT EXISTS (SELECT 1 FROM `activity` a WHERE a.`title`='怀旧老歌会' AND a.`deleted`=0);
 
 INSERT INTO `activity` (`title`,`activity_type`,`start_time`,`end_time`,`location`,`capacity`,`organizer_id`,`status`,`remark`,`deleted`)
-SELECT * FROM (SELECT '太极晨练小组','文体活动','2026-12-01 07:30:00','2026-12-01 08:30:00','中心花园',20,3,'进行中','每日晨间八段锦与简化太极拳练习',0) t
+SELECT '太极晨练小组','文体活动','2026-12-01 07:30:00','2026-12-01 08:30:00','中心花园',20,3,'进行中','每日晨间八段锦与简化太极拳练习',0
 WHERE NOT EXISTS (SELECT 1 FROM `activity` a WHERE a.`title`='太极晨练小组' AND a.`deleted`=0);
 
 INSERT INTO `activity` (`title`,`activity_type`,`start_time`,`end_time`,`location`,`capacity`,`organizer_id`,`status`,`remark`,`deleted`)
-SELECT * FROM (SELECT '冬季防跌倒健康讲座','健康教育','2026-12-08 09:30:00','2026-12-08 11:00:00','多功能厅',40,3,'报名中','联合社区医院康复师讲解冬季防跌倒要点',0) t
+SELECT '冬季防跌倒健康讲座','健康教育','2026-12-08 09:30:00','2026-12-08 11:00:00','多功能厅',40,3,'报名中','联合社区医院康复师讲解冬季防跌倒要点',0
 WHERE NOT EXISTS (SELECT 1 FROM `activity` a WHERE a.`title`='冬季防跌倒健康讲座' AND a.`deleted`=0);
 
 INSERT INTO `activity` (`title`,`activity_type`,`start_time`,`end_time`,`location`,`capacity`,`organizer_id`,`status`,`remark`,`deleted`)
-SELECT * FROM (SELECT '手工剪纸工作坊','文体活动','2026-12-10 14:30:00','2026-12-10 16:00:00','手工室',15,6,'待报名','窗花剪纸制作，成品布置各楼层公共区域',0) t
+SELECT '手工剪纸工作坊','文体活动','2026-12-10 14:30:00','2026-12-10 16:00:00','手工室',15,6,'待报名','窗花剪纸制作，成品布置各楼层公共区域',0
 WHERE NOT EXISTS (SELECT 1 FROM `activity` a WHERE a.`title`='手工剪纸工作坊' AND a.`deleted`=0);
 
 INSERT INTO `activity` (`title`,`activity_type`,`start_time`,`end_time`,`location`,`capacity`,`organizer_id`,`status`,`remark`,`deleted`)
-SELECT * FROM (SELECT '圣诞联欢会','节日庆祝','2026-12-24 14:00:00','2026-12-24 16:30:00','活动大厅',60,4,'报名中','合唱、小游戏与茶点，欢迎家属共同参加',0) t
+SELECT '圣诞联欢会','节日庆祝','2026-12-24 14:00:00','2026-12-24 16:30:00','活动大厅',60,4,'报名中','合唱、小游戏与茶点，欢迎家属共同参加',0
 WHERE NOT EXISTS (SELECT 1 FROM `activity` a WHERE a.`title`='圣诞联欢会' AND a.`deleted`=0);
 
 -- ------------------------------------------------------------
@@ -2464,6 +2486,11 @@ FROM `activity` a WHERE a.`title`='重阳节敬老茶话会' AND a.`deleted`=0
   AND NOT EXISTS (SELECT 1 FROM `activity_participation` p WHERE p.`activity_id`=a.id AND p.`elder_id`=2 AND p.`deleted`=0);
 
 INSERT INTO `activity_participation` (`activity_id`,`elder_id`,`intent`,`actual_status`,`mood`,`remark`,`deleted`)
+SELECT a.id,3,'报名','已参与','情绪积极，专注度高','茶话会上讲述年轻时工作经历',0
+FROM `activity` a WHERE a.`title`='重阳节敬老茶话会' AND a.`deleted`=0
+  AND NOT EXISTS (SELECT 1 FROM `activity_participation` p WHERE p.`activity_id`=a.id AND p.`elder_id`=3 AND p.`deleted`=0);
+
+INSERT INTO `activity_participation` (`activity_id`,`elder_id`,`intent`,`actual_status`,`mood`,`remark`,`deleted`)
 SELECT a.id,4,'报名','缺席','情绪低落','当天血压偏高，在房间休息未参加',0
 FROM `activity` a WHERE a.`title`='重阳节敬老茶话会' AND a.`deleted`=0
   AND NOT EXISTS (SELECT 1 FROM `activity_participation` p WHERE p.`activity_id`=a.id AND p.`elder_id`=4 AND p.`deleted`=0);
@@ -2472,11 +2499,6 @@ INSERT INTO `activity_participation` (`activity_id`,`elder_id`,`intent`,`actual_
 SELECT a.id,5,'报名','已参与','情绪积极，主动协助布置会场','表现活跃',0
 FROM `activity` a WHERE a.`title`='重阳节敬老茶话会' AND a.`deleted`=0
   AND NOT EXISTS (SELECT 1 FROM `activity_participation` p WHERE p.`activity_id`=a.id AND p.`elder_id`=5 AND p.`deleted`=0);
-
-INSERT INTO `activity_participation` (`activity_id`,`elder_id`,`intent`,`actual_status`,`mood`,`remark`,`deleted`)
-SELECT a.id,3,'报名','已参与','情绪积极，专注度高','茶话会上讲述年轻时工作经历',0
-FROM `activity` a WHERE a.`title`='重阳节敬老茶话会' AND a.`deleted`=0
-  AND NOT EXISTS (SELECT 1 FROM `activity_participation` p WHERE p.`activity_id`=a.id AND p.`elder_id`=3 AND p.`deleted`=0);
 
 -- 棋类友谊赛（已结束）
 INSERT INTO `activity_participation` (`activity_id`,`elder_id`,`intent`,`actual_status`,`mood`,`remark`,`deleted`)
@@ -2506,7 +2528,7 @@ FROM `activity` a WHERE a.`title`='怀旧老歌会' AND a.`deleted`=0
   AND NOT EXISTS (SELECT 1 FROM `activity_participation` p WHERE p.`activity_id`=a.id AND p.`elder_id`=6 AND p.`deleted`=0);
 
 INSERT INTO `activity_participation` (`activity_id`,`elder_id`,`intent`,`actual_status`,`mood`,`remark`,`deleted`)
-SELECT a.id,8,'意向','已参与','情绪安定','护工鼓励后参加，状态好于预期',0
+SELECT a.id,8,'意向','已参与','情绪安定','护理员鼓励后参加，状态好于预期',0
 FROM `activity` a WHERE a.`title`='怀旧老歌会' AND a.`deleted`=0
   AND NOT EXISTS (SELECT 1 FROM `activity_participation` p WHERE p.`activity_id`=a.id AND p.`elder_id`=8 AND p.`deleted`=0);
 
@@ -2558,46 +2580,46 @@ FROM `activity` a WHERE a.`title`='手工剪纸工作坊' AND a.`deleted`=0
 -- 3. 关怀摘要（care_summary）— 2026-11 周期
 -- ------------------------------------------------------------
 INSERT INTO `care_summary` (`elder_id`,`period`,`summary`,`activity_suggestions`,`source_refs`,`confirm_by`,`confirm_at`,`push_status`,`deleted`)
-SELECT * FROM (SELECT 2,'2026-11','本月饮食按糖尿病餐执行，血糖总体平稳，两周出现两次餐前低血糖已调整加餐方案；参加重阳节茶话会与怀旧老歌会情绪积极；夜间如厕需搀扶，未发生跌倒。','建议继续参加怀旧主题活动；鼓励报名太极晨练小组（坐式八段锦）；冬季防跌倒讲座务必参加。','meal:本月;activity:重阳节/老歌会;record:夜间巡房',2,'2026-11-29 16:00:00','已阅读',0) t
+SELECT 2,'2026-11','本月饮食按糖尿病餐执行，血糖总体平稳，两周出现两次餐前低血糖已调整加餐方案；参加重阳节茶话会与怀旧老歌会情绪积极；夜间如厕需搀扶，未发生跌倒。','建议继续参加怀旧主题活动；鼓励报名太极晨练小组（坐式八段锦）；冬季防跌倒讲座务必参加。','meal:本月;activity:重阳节/老歌会;record:夜间巡房',2,'2026-11-29 16:00:00','已阅读',0
 WHERE NOT EXISTS (SELECT 1 FROM `care_summary` s WHERE s.`elder_id`=2 AND s.`period`='2026-11' AND s.`deleted`=0);
 
 INSERT INTO `care_summary` (`elder_id`,`period`,`summary`,`activity_suggestions`,`source_refs`,`confirm_by`,`confirm_at`,`push_status`,`deleted`)
-SELECT * FROM (SELECT 3,'2026-11','脑梗术后康复训练坚持良好，右侧肢体肌力较上月改善；翻身按计划执行无压疮；棋类友谊赛观战情绪愉悦；吞咽功能仍弱，进食需糊化处理。','建议增加上肢精细动作训练；安排家属视频通话每周不少于两次；继续棋类观战类社交活动。','record:康复训练/翻身;activity:棋类赛;assessment:肌力复评',2,'2026-11-29 10:30:00','已推送',0) t
+SELECT 3,'2026-11','脑梗术后康复训练坚持良好，右侧肢体肌力较上月改善；翻身按计划执行无压疮；棋类友谊赛观战情绪愉悦；吞咽功能仍弱，进食需糊化处理。','建议增加上肢精细动作训练；安排家属视频通话每周不少于两次；继续棋类观战类社交活动。','record:康复训练/翻身;activity:棋类赛;assessment:肌力复评',2,'2026-11-29 10:30:00','已推送',0
 WHERE NOT EXISTS (SELECT 1 FROM `care_summary` s WHERE s.`elder_id`=3 AND s.`period`='2026-11' AND s.`deleted`=0);
 
 INSERT INTO `care_summary` (`elder_id`,`period`,`summary`,`activity_suggestions`,`source_refs`,`confirm_by`,`confirm_at`,`push_status`,`deleted`)
-SELECT * FROM (SELECT 4,'2026-11','认知障碍进展平稳，定向力无明显下降；重阳节当日因血压偏高缺席活动，其余时间情绪安定；夜间躁动两次，安抚后缓解；服药依从性良好。','建议维持每日认知训练卡片；怀旧疗法类活动继续参加；建议家属本月到院探视不少于一次。','record:认知训练/夜间巡房;incident:血压偏高观察',3,'2026-11-28 15:00:00','已推送',0) t
+SELECT 4,'2026-11','认知障碍进展平稳，定向力无明显下降；重阳节当日因血压偏高缺席活动，其余时间情绪安定；夜间躁动两次，安抚后缓解；服药依从性良好。','建议维持每日认知训练卡片；怀旧疗法类活动继续参加；建议家属本月到院探视不少于一次。','record:认知训练/夜间巡房;incident:血压偏高观察',3,'2026-11-28 15:00:00','已推送',0
 WHERE NOT EXISTS (SELECT 1 FROM `care_summary` s WHERE s.`elder_id`=4 AND s.`period`='2026-11' AND s.`deleted`=0);
 
 INSERT INTO `care_summary` (`elder_id`,`period`,`summary`,`activity_suggestions`,`source_refs`,`confirm_by`,`confirm_at`,`push_status`,`deleted`)
-SELECT * FROM (SELECT 5,'2026-11','本月完全自理，各项生命体征正常；参加重阳节茶话会、棋类友谊赛（获象棋组第二名）表现活跃，多次主动协助活动组织。','推荐担任圣诞联欢会游戏环节裁判；参加手工剪纸工作坊；保持每日太极晨练。','activity:茶话会/棋类赛;record:常规巡查',3,'2026-11-27 11:00:00','已阅读',0) t
+SELECT 5,'2026-11','本月完全自理，各项生命体征正常；参加重阳节茶话会、棋类友谊赛（获象棋组第二名）表现活跃，多次主动协助活动组织。','推荐担任圣诞联欢会游戏环节裁判；参加手工剪纸工作坊；保持每日太极晨练。','activity:茶话会/棋类赛;record:常规巡查',3,'2026-11-27 11:00:00','已阅读',0
 WHERE NOT EXISTS (SELECT 1 FROM `care_summary` s WHERE s.`elder_id`=5 AND s.`period`='2026-11' AND s.`deleted`=0);
 
 INSERT INTO `care_summary` (`elder_id`,`period`,`summary`,`activity_suggestions`,`source_refs`,`confirm_by`,`confirm_at`,`push_status`,`deleted`)
-SELECT * FROM (SELECT 6,'2026-11','帕金森症状进入中期，吞咽困难加重，本月体重下降 1.5kg 已启动糊状饮食；步态冻结偶发，未发生跌倒；怀旧老歌会全程跟唱情绪积极。','建议音乐疗法每周两次；参与坐式太极晨练；建议家属每周视频关怀并录制熟悉老歌播放。','meal:糊状饮食执行;record:体重监测;activity:老歌会',NULL,NULL,'待推送',0) t
+SELECT 6,'2026-11','帕金森症状进入中期，吞咽困难加重，本月体重下降 1.5kg 已启动糊状饮食；步态冻结偶发，未发生跌倒；怀旧老歌会全程跟唱情绪积极。','建议音乐疗法每周两次；参与坐式太极晨练；建议家属每周视频关怀并录制熟悉老歌播放。','meal:糊状饮食执行;record:体重监测;activity:老歌会',NULL,NULL,'待推送',0
 WHERE NOT EXISTS (SELECT 1 FROM `care_summary` s WHERE s.`elder_id`=6 AND s.`period`='2026-11' AND s.`deleted`=0);
 
 -- ------------------------------------------------------------
 -- 4. 护理计划（care_plan）
 -- ------------------------------------------------------------
 INSERT INTO `care_plan` (`elder_id`,`plan_no`,`plan_name`,`care_level`,`start_date`,`end_date`,`content`,`status`,`review_by`,`review_at`,`deleted`)
-SELECT * FROM (SELECT 2,'CP-ELDER02-001','糖尿病照护一级计划','介护一级','2026-11-01','2027-04-30','三餐前后监测血糖并登记，低血糖应急处置；饮食按糖尿病餐执行，足部每日检查；离床活动全程陪同。','执行中',2,'2026-11-01 09:00:00',0) t
+SELECT 2,'CP-ELDER02-001','糖尿病照护一级计划','介护一级','2026-11-01','2027-04-30','三餐前后监测血糖并登记，低血糖应急处置；饮食按糖尿病餐执行，足部每日检查；离床活动全程陪同。','执行中',2,'2026-11-01 09:00:00',0
 WHERE NOT EXISTS (SELECT 1 FROM `care_plan` c WHERE c.`plan_no`='CP-ELDER02-001' AND c.`deleted`=0);
 
 INSERT INTO `care_plan` (`elder_id`,`plan_no`,`plan_name`,`care_level`,`start_date`,`end_date`,`content`,`status`,`review_by`,`review_at`,`deleted`)
-SELECT * FROM (SELECT 3,'CP-ELDER03-001','脑梗术后康复计划','介护二级','2026-11-15','2027-05-14','每2小时翻身防压疮；右侧肢体康复训练每日一次；进食半卧位糊状饮食；吞咽功能每周评估。','执行中',2,'2026-11-15 14:00:00',0) t
+SELECT 3,'CP-ELDER03-001','脑梗术后康复计划','介护二级','2026-11-15','2027-05-14','每2小时翻身防压疮；右侧肢体康复训练每日一次；进食半卧位糊状饮食；吞咽功能每周评估。','执行中',2,'2026-11-15 14:00:00',0
 WHERE NOT EXISTS (SELECT 1 FROM `care_plan` c WHERE c.`plan_no`='CP-ELDER03-001' AND c.`deleted`=0);
 
 INSERT INTO `care_plan` (`elder_id`,`plan_no`,`plan_name`,`care_level`,`start_date`,`end_date`,`content`,`status`,`review_by`,`review_at`,`deleted`)
-SELECT * FROM (SELECT 4,'CP-ELDER04-001','认知障碍专护计划','介护二级','2026-11-01','2027-04-30','24小时专人看护，佩戴定位手环防走失；每日认知训练；服药看服到口；夜间每小时巡房。','执行中',3,'2026-11-01 15:30:00',0) t
+SELECT 4,'CP-ELDER04-001','认知障碍专护计划','介护二级','2026-11-01','2027-04-30','24小时专人看护，佩戴定位手环防走失；每日认知训练；服药看服到口；夜间每小时巡房。','执行中',3,'2026-11-01 15:30:00',0
 WHERE NOT EXISTS (SELECT 1 FROM `care_plan` c WHERE c.`plan_no`='CP-ELDER04-001' AND c.`deleted`=0);
 
 INSERT INTO `care_plan` (`elder_id`,`plan_no`,`plan_name`,`care_level`,`start_date`,`end_date`,`content`,`status`,`review_by`,`review_at`,`deleted`)
-SELECT * FROM (SELECT 5,'CP-ELDER05-001','自理老人常规照护计划','自理','2026-12-01','2027-05-31','每日晨间基础护理；生命体征每月监测；鼓励参加集体活动；季度健康体检。','待审核',NULL,NULL,0) t
+SELECT 5,'CP-ELDER05-001','自理老人常规照护计划','自理','2026-12-01','2027-05-31','每日晨间基础护理；生命体征每月监测；鼓励参加集体活动；季度健康体检。','待审核',NULL,NULL,0
 WHERE NOT EXISTS (SELECT 1 FROM `care_plan` c WHERE c.`plan_no`='CP-ELDER05-001' AND c.`deleted`=0);
 
 INSERT INTO `care_plan` (`elder_id`,`plan_no`,`plan_name`,`care_level`,`start_date`,`end_date`,`content`,`status`,`review_by`,`review_at`,`deleted`)
-SELECT * FROM (SELECT 6,'CP-ELDER06-001','帕金森特级照护计划','介护一级','2026-11-10','2027-05-09','饮食全部糊化并小口喂食；每2小时翻身；床挡常备防跌倒；用药反应每日观察记录。','执行中',2,'2026-11-10 10:00:00',0) t
+SELECT 6,'CP-ELDER06-001','帕金森特级照护计划','介护一级','2026-11-10','2027-05-09','饮食全部糊化并小口喂食；每2小时翻身；床挡常备防跌倒；用药反应每日观察记录。','执行中',2,'2026-11-10 10:00:00',0
 WHERE NOT EXISTS (SELECT 1 FROM `care_plan` c WHERE c.`plan_no`='CP-ELDER06-001' AND c.`deleted`=0);
 
 -- ------------------------------------------------------------
@@ -2766,3 +2788,118 @@ SELECT pi.care_plan_id, pi.id, 6, pi.nursing_item_id, 9, '2026-11-30 16:00:00','
 FROM `care_plan_item` pi JOIN `care_plan` cp ON cp.id = pi.`care_plan_id`
 WHERE cp.`plan_no`='CP-ELDER06-001' AND cp.`deleted`=0 AND pi.`nursing_item_id`=7 AND pi.`deleted`=0
   AND NOT EXISTS (SELECT 1 FROM `care_task` t WHERE t.`care_plan_item_id`=pi.id AND t.`scheduled_time`='2026-11-30 16:00:00' AND t.`deleted`=0);
+
+-- ============================================================
+-- 演示数据补充：AI 结果审计 / AI 反馈复盘（与 docker/mysql/init/11 同步）
+-- ============================================================
+
+-- ============================================================
+-- 演示数据：AI 结果审计（ai_result_log）+ AI 反馈复盘（ai_feedback）
+-- feature_code：A-01 运营问答 / A-02 护理记录质检 / A-03 入住风险评估
+--               A-04 关怀摘要 / A-05 家属沟通摘要
+-- biz_type 保持后端原编码（ops_query 等），前端展示层做中文映射
+-- biz_id 关联 09/10 号脚本写入的 admission_risk / care_summary 记录
+-- 全部语句幂等（WHERE NOT EXISTS），可重复执行
+-- ============================================================
+
+
+-- ------------------------------------------------------------
+-- 1. AI 结果审计（ai_result_log）
+-- ------------------------------------------------------------
+-- A-01 运营问答 ×2
+INSERT INTO `ai_result_log`
+  (`feature_code`,`biz_type`,`biz_id`,`input_snapshot`,`output`,`evidence`,`model_version`,`rule_version`,`operator_id`,`confirm_status`,`confirm_at`,`created_by`,`updated_by`,`create_time`,`update_time`,`deleted`)
+SELECT 'A-01','ops_query',NULL,'本月床位使用率和欠费金额是多少',
+ '本月床位使用率 86.7%（325/375）；当前欠费账单 12 张，欠费金额合计 18,600 元，最长账龄 45 天。建议财务对账龄 30 天以上账单启动催缴。','bed:床位占用统计;fee_bill:欠费账单汇总','glm-5.3','ops-v1',2,'已确认','2026-11-25 08:35:00',2,2,'2026-11-25 08:30:00','2026-11-25 08:35:00',0
+WHERE NOT EXISTS (SELECT 1 FROM `ai_result_log` l WHERE l.`feature_code`='A-01' AND l.`input_snapshot`='本月床位使用率和欠费金额是多少' AND l.`deleted`=0);
+
+INSERT INTO `ai_result_log`
+  (`feature_code`,`biz_type`,`biz_id`,`input_snapshot`,`output`,`evidence`,`model_version`,`rule_version`,`operator_id`,`confirm_status`,`confirm_at`,`created_by`,`updated_by`,`create_time`,`update_time`,`deleted`)
+SELECT 'A-01','ops_query',NULL,'近 7 日护理记录完成率',
+ '近 7 日应完成护理记录 1,842 条，实际完成 1,795 条，完成率 97.4%；缺口集中在夜间班次（47 条），建议交接班前增加提醒。','care_record:近7日完成统计;care_task:夜间任务统计','glm-5.3','ops-v1',3,'待确认',NULL,3,3,'2026-11-26 09:05:00','2026-11-26 09:05:00',0
+WHERE NOT EXISTS (SELECT 1 FROM `ai_result_log` l WHERE l.`feature_code`='A-01' AND l.`input_snapshot`='近 7 日护理记录完成率' AND l.`deleted`=0);
+
+-- A-02 护理记录质检 ×2
+INSERT INTO `ai_result_log`
+  (`feature_code`,`biz_type`,`biz_id`,`input_snapshot`,`output`,`evidence`,`model_version`,`rule_version`,`operator_id`,`confirm_status`,`confirm_at`,`created_by`,`updated_by`,`create_time`,`update_time`,`deleted`)
+SELECT 'A-02','nursing_record',1,'抽查老人1近7天护理记录质量',
+ '共抽查 12 条记录，发现 2 条问题：1 条缺项（未记录老人反应）、1 条描述过简（不足 15 字）。建议对照护理计划逐项填写。','care_record:老人1近7天记录;care_plan:对应计划项','glm-5.3','nursing-quality-v1',2,'已确认','2026-11-26 10:20:00',2,2,'2026-11-26 10:15:00','2026-11-26 10:20:00',0
+WHERE NOT EXISTS (SELECT 1 FROM `ai_result_log` l WHERE l.`feature_code`='A-02' AND l.`input_snapshot`='抽查老人1近7天护理记录质量' AND l.`deleted`=0);
+
+INSERT INTO `ai_result_log`
+  (`feature_code`,`biz_type`,`biz_id`,`input_snapshot`,`output`,`evidence`,`model_version`,`rule_version`,`operator_id`,`confirm_status`,`confirm_at`,`created_by`,`updated_by`,`create_time`,`update_time`,`deleted`)
+SELECT 'A-02','nursing_record',6,'抽查老人6近7天护理记录质量',
+ '共抽查 15 条记录，发现 3 条问题：2 条集中补记（填写时间与计划执行时间偏差超过 4 小时）、1 条雷同（连续两日描述完全一致）。','care_record:老人6近7天记录;care_plan:对应计划项','glm-5.3','nursing-quality-v1',2,'待确认',NULL,2,2,'2026-11-27 09:30:00','2026-11-27 09:30:00',0
+WHERE NOT EXISTS (SELECT 1 FROM `ai_result_log` l WHERE l.`feature_code`='A-02' AND l.`input_snapshot`='抽查老人6近7天护理记录质量' AND l.`deleted`=0);
+
+-- A-03 入住风险评估 ×2（biz_id 对应 09 号脚本的 admission_risk 记录）
+INSERT INTO `ai_result_log`
+  (`feature_code`,`biz_type`,`biz_id`,`input_snapshot`,`output`,`evidence`,`model_version`,`rule_version`,`operator_id`,`confirm_status`,`confirm_at`,`created_by`,`updated_by`,`create_time`,`update_time`,`deleted`)
+SELECT 'A-03','admission_risk',1,'评估老人1入住风险',
+ '综合评估：中风险。高血压病史伴夜间如厕频繁，存在跌倒风险；建议每日血压监测与卫生间防滑改造。结果待人工确认后生效。','assessment:能力评估;incident:历史异常事件','glm-5.3','admission-risk-v1',2,'已确认','2026-11-21 10:15:00',2,2,'2026-11-21 09:40:00','2026-11-21 10:15:00',0
+WHERE NOT EXISTS (SELECT 1 FROM `ai_result_log` l WHERE l.`feature_code`='A-03' AND l.`biz_id`=1 AND l.`rule_version`='admission-risk-v1' AND l.`deleted`=0);
+
+INSERT INTO `ai_result_log`
+  (`feature_code`,`biz_type`,`biz_id`,`input_snapshot`,`output`,`evidence`,`model_version`,`rule_version`,`operator_id`,`confirm_status`,`confirm_at`,`created_by`,`updated_by`,`create_time`,`update_time`,`deleted`)
+SELECT 'A-03','admission_risk',6,'评估老人6入住风险',
+ '综合评估：高风险。帕金森中期吞咽困难伴呛咳、步态冻结明显，跌倒与营养不良风险极高；建议糊状饮食、离床全程搀扶。结果待人工确认后生效。','assessment:能力评估;record:体重监测','glm-5.3','admission-risk-v1',3,'待确认',NULL,3,3,'2026-11-27 09:10:00','2026-11-27 09:10:00',0
+WHERE NOT EXISTS (SELECT 1 FROM `ai_result_log` l WHERE l.`feature_code`='A-03' AND l.`biz_id`=6 AND l.`rule_version`='admission-risk-v1' AND l.`deleted`=0);
+
+-- A-04 关怀摘要 ×2（biz_id 对应 10 号脚本的 care_summary 记录）
+INSERT INTO `ai_result_log`
+  (`feature_code`,`biz_type`,`biz_id`,`input_snapshot`,`output`,`evidence`,`model_version`,`rule_version`,`operator_id`,`confirm_status`,`confirm_at`,`created_by`,`updated_by`,`create_time`,`update_time`,`deleted`)
+SELECT 'A-04','care_summary',2,'生成老人2 2026-11 关怀摘要',
+ '本月饮食按糖尿病餐执行，血糖总体平稳，两次餐前低血糖已调整加餐方案；参加重阳节茶话会与怀旧老歌会情绪积极；夜间如厕需搀扶，未发生跌倒。','meal:本月;activity:重阳节/老歌会;record:夜间巡房','glm-5.3','care-summary-v1',2,'已确认','2026-11-29 16:00:00',2,2,'2026-11-29 15:50:00','2026-11-29 16:00:00',0
+WHERE NOT EXISTS (SELECT 1 FROM `ai_result_log` l WHERE l.`feature_code`='A-04' AND l.`biz_id`=2 AND l.`rule_version`='care-summary-v1' AND l.`deleted`=0);
+
+INSERT INTO `ai_result_log`
+  (`feature_code`,`biz_type`,`biz_id`,`input_snapshot`,`output`,`evidence`,`model_version`,`rule_version`,`operator_id`,`confirm_status`,`confirm_at`,`created_by`,`updated_by`,`create_time`,`update_time`,`deleted`)
+SELECT 'A-04','care_summary',6,'生成老人6 2026-11 关怀摘要',
+ '帕金森症状进入中期，吞咽困难加重已启动糊状饮食，本月体重下降 1.5kg；怀旧老歌会全程跟唱情绪积极；建议音乐疗法每周两次并加强家属视频关怀。','meal:糊状饮食执行;record:体重监测;activity:老歌会','glm-5.3','care-summary-v1',3,'待确认',NULL,3,3,'2026-11-27 09:15:00','2026-11-27 09:15:00',0
+WHERE NOT EXISTS (SELECT 1 FROM `ai_result_log` l WHERE l.`feature_code`='A-04' AND l.`biz_id`=6 AND l.`rule_version`='care-summary-v1' AND l.`deleted`=0);
+
+-- A-05 家属沟通摘要 ×1
+INSERT INTO `ai_result_log`
+  (`feature_code`,`biz_type`,`biz_id`,`input_snapshot`,`output`,`evidence`,`model_version`,`rule_version`,`operator_id`,`confirm_status`,`confirm_at`,`created_by`,`updated_by`,`create_time`,`update_time`,`deleted`)
+SELECT 'A-05','family_communication',1,'生成老人1家属沟通要点',
+ '要点卡：①血压波动，已安排每日两次监测；②重阳节活动表现积极，情绪好；③本月费用已缴清。草稿：您好，张大爷本月整体状态稳定，血压有波动已在重点关注，饮食睡眠正常，欢迎随时来电了解详情。','family_communication:近30天沟通记录;checkin:在住状态','glm-5.3','family-comm-v1',NULL,'待确认',NULL,3,3,'2026-11-29 15:30:00','2026-11-29 15:30:00',0
+WHERE NOT EXISTS (SELECT 1 FROM `ai_result_log` l WHERE l.`feature_code`='A-05' AND l.`input_snapshot`='生成老人1家属沟通要点' AND l.`deleted`=0);
+
+-- ------------------------------------------------------------
+-- 2. AI 反馈复盘（ai_feedback）— 通过输入快照关联上面写入的审计记录
+-- ------------------------------------------------------------
+INSERT INTO `ai_feedback` (`ai_result_log_id`,`feedback_type`,`comment`,`feedback_by`,`feedback_at`,`month`,`deleted`)
+SELECT l.id,'有用','晨会前直接拿到床位与欠费概况，省去了逐表查询的时间',2,'2026-11-25 09:00:00','2026-11',0
+FROM `ai_result_log` l
+WHERE l.`feature_code`='A-01' AND l.`input_snapshot`='本月床位使用率和欠费金额是多少' AND l.`deleted`=0
+  AND NOT EXISTS (SELECT 1 FROM `ai_feedback` f WHERE f.`ai_result_log_id`=l.id AND f.`feedback_by`=2 AND f.`deleted`=0);
+
+INSERT INTO `ai_feedback` (`ai_result_log_id`,`feedback_type`,`comment`,`feedback_by`,`feedback_at`,`month`,`deleted`)
+SELECT l.id,'不准确','夜间班次缺口数与手工台账相差 5 条，建议核对任务生成时间的统计口径',3,'2026-11-26 09:10:00','2026-11',0
+FROM `ai_result_log` l
+WHERE l.`feature_code`='A-01' AND l.`input_snapshot`='近 7 日护理记录完成率' AND l.`deleted`=0
+  AND NOT EXISTS (SELECT 1 FROM `ai_feedback` f WHERE f.`ai_result_log_id`=l.id AND f.`feedback_by`=3 AND f.`deleted`=0);
+
+INSERT INTO `ai_feedback` (`ai_result_log_id`,`feedback_type`,`comment`,`feedback_by`,`feedback_at`,`month`,`deleted`)
+SELECT l.id,'有用','问题定位准确，缺项记录已安排护理员当日补记',2,'2026-11-26 11:00:00','2026-11',0
+FROM `ai_result_log` l
+WHERE l.`feature_code`='A-02' AND l.`input_snapshot`='抽查老人1近7天护理记录质量' AND l.`deleted`=0
+  AND NOT EXISTS (SELECT 1 FROM `ai_feedback` f WHERE f.`ai_result_log_id`=l.id AND f.`feedback_by`=2 AND f.`deleted`=0);
+
+INSERT INTO `ai_feedback` (`ai_result_log_id`,`feedback_type`,`comment`,`feedback_by`,`feedback_at`,`month`,`deleted`)
+SELECT l.id,'不准确','雷同判断偏严，周末作息一致导致记录相似属正常情况',2,'2026-11-27 14:30:00','2026-11',0
+FROM `ai_result_log` l
+WHERE l.`feature_code`='A-02' AND l.`input_snapshot`='抽查老人6近7天护理记录质量' AND l.`deleted`=0
+  AND NOT EXISTS (SELECT 1 FROM `ai_feedback` f WHERE f.`ai_result_log_id`=l.id AND f.`feedback_by`=2 AND f.`deleted`=0);
+
+INSERT INTO `ai_feedback` (`ai_result_log_id`,`feedback_type`,`comment`,`feedback_by`,`feedback_at`,`month`,`deleted`)
+SELECT l.id,'有用','风险点与护理计划一致，已同步当班护理员重点关注',3,'2026-11-28 09:40:00','2026-11',0
+FROM `ai_result_log` l
+WHERE l.`feature_code`='A-03' AND l.`input_snapshot`='评估老人6入住风险' AND l.`deleted`=0
+  AND NOT EXISTS (SELECT 1 FROM `ai_feedback` f WHERE f.`ai_result_log_id`=l.id AND f.`feedback_by`=3 AND f.`deleted`=0);
+
+INSERT INTO `ai_feedback` (`ai_result_log_id`,`feedback_type`,`comment`,`feedback_by`,`feedback_at`,`month`,`deleted`)
+SELECT l.id,'不适用','该老人家属本月未来电，暂无沟通场景',22,'2026-11-29 15:00:00','2026-11',0
+FROM `ai_result_log` l
+WHERE l.`feature_code`='A-05' AND l.`input_snapshot`='生成老人1家属沟通要点' AND l.`deleted`=0
+  AND NOT EXISTS (SELECT 1 FROM `ai_feedback` f WHERE f.`ai_result_log_id`=l.id AND f.`feedback_by`=22 AND f.`deleted`=0);

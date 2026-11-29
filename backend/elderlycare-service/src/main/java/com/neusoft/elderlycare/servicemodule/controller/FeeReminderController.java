@@ -37,11 +37,14 @@ public class FeeReminderController extends BaseCrudController<FeeReminder> {
         return ApiResponse.success(feeReminderService.pageWithBill(query));
     }
 
-    @Operation(summary = "生成催缴名单", description = "扫描未结清账单按账龄幂等生成提醒（可定时触发）")
+    @Operation(summary = "生成催缴名单", description = "扫描未结清账单按账龄幂等生成提醒（可定时触发），返回扫描/已存在/新建计数")
     @PostMapping("/generate")
     public ApiResponse<Map<String, Object>> generate() {
-        int created = feeReminderService.generateReminders();
-        return ApiResponse.success(Map.of("created", created));
+        FeeReminderServiceImpl.GenerateResult result = feeReminderService.generateReminders();
+        return ApiResponse.success(Map.of(
+                "scanned", result.scanned(),
+                "existing", result.existing(),
+                "created", result.created()));
     }
 
     @Operation(summary = "推送催缴", description = "待确认 → 已推送并记录推送时间")
@@ -70,5 +73,35 @@ public class FeeReminderController extends BaseCrudController<FeeReminder> {
         }
         reminder.setStatus("已忽略");
         return ApiResponse.success(feeReminderService.updateById(reminder) ? reminder : null);
+    }
+
+    // ===== 显式覆写继承的 CRUD 端点：Spring Security 仅在方法声明类上查找 @PreAuthorize，
+    //    不覆写时类级注解对继承方法不生效（见 default.md 权限矩阵对齐） =====
+    @Override
+    @org.springframework.web.bind.annotation.GetMapping("/export")
+    public void export(com.neusoft.elderlycare.common.PageQuery query, jakarta.servlet.http.HttpServletResponse response,
+            jakarta.servlet.http.HttpServletRequest request) throws Exception {
+        super.export(query, response, request);
+    }
+    @Override
+    @org.springframework.web.bind.annotation.GetMapping("/<built-in function id>")
+    public com.neusoft.elderlycare.common.ApiResponse<FeeReminder> detail(@org.springframework.web.bind.annotation.PathVariable Long id) {
+        return super.detail(id);
+    }
+    @Override
+    @org.springframework.web.bind.annotation.PostMapping
+    public com.neusoft.elderlycare.common.ApiResponse<Boolean> create(@org.springframework.web.bind.annotation.RequestBody FeeReminder body) {
+        return super.create(body);
+    }
+    @Override
+    @org.springframework.web.bind.annotation.PutMapping("/{id}")
+    public com.neusoft.elderlycare.common.ApiResponse<Boolean> update(@org.springframework.web.bind.annotation.PathVariable Long id,
+            @org.springframework.web.bind.annotation.RequestBody FeeReminder body) {
+        return super.update(id, body);
+    }
+    @Override
+    @org.springframework.web.bind.annotation.DeleteMapping("/{id}")
+    public com.neusoft.elderlycare.common.ApiResponse<Boolean> delete(@org.springframework.web.bind.annotation.PathVariable Long id) {
+        return super.delete(id);
     }
 }
