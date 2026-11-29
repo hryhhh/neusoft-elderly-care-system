@@ -8,6 +8,7 @@ import com.neusoft.elderlycare.common.PageQuery;
 import com.neusoft.elderlycare.controller.BaseCrudController;
 import com.neusoft.elderlycare.entity.AuditLog;
 import com.neusoft.elderlycare.entity.FeeBill;
+import com.neusoft.elderlycare.security.DashboardAccess;
 import com.neusoft.elderlycare.feign.CustomerFeignClient;
 import com.neusoft.elderlycare.security.DataScopeContext;
 import com.neusoft.elderlycare.service.impl.AuditLogServiceImpl;
@@ -107,6 +108,7 @@ public class FeeBillController extends BaseCrudController<FeeBill> {
     }
 
     @Operation(summary = "欠费汇总", description = "未结清账单数/欠费总额/涉及老人数（仪表盘 F7-04 口径）")
+    @PreAuthorize(DashboardAccess.RULE)
     @GetMapping("/arrears")
     public ApiResponse<Map<String, Object>> arrears() {
         return ApiResponse.success(feeBillService.arrearsStats());

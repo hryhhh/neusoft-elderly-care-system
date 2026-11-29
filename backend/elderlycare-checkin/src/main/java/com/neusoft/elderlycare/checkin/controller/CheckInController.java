@@ -10,6 +10,7 @@ import com.neusoft.elderlycare.common.PageQuery;
 import com.neusoft.elderlycare.controller.BaseCrudController;
 import com.neusoft.elderlycare.entity.CheckIn;
 import com.neusoft.elderlycare.checkin.service.CheckInService;
+import com.neusoft.elderlycare.security.DashboardAccess;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -66,6 +67,7 @@ public class CheckInController extends BaseCrudController<CheckIn> {
     }
 
     @Operation(summary = "查询所有入住记录", description = "获取全部入住记录列表（供内部Feign调用）")
+    @PreAuthorize(DashboardAccess.RULE)
     @GetMapping("/list")
     public ApiResponse<List<CheckIn>> list() {
         return ApiResponse.success(checkInService.list());

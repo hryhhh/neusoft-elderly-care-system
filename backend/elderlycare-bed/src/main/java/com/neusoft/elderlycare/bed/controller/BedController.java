@@ -11,6 +11,7 @@
     import com.neusoft.elderlycare.entity.Bed;
     import com.neusoft.elderlycare.bed.service.BedService;
     import com.neusoft.elderlycare.security.DataScopeContext;
+    import com.neusoft.elderlycare.security.DashboardAccess;
     import com.neusoft.elderlycare.service.impl.AuditLogServiceImpl;
     import io.swagger.v3.oas.annotations.Operation;
     import io.swagger.v3.oas.annotations.Parameter;
@@ -91,6 +92,7 @@
         }
 
         @Operation(summary = "床位状态统计", description = "统计各状态床位数量")
+        @PreAuthorize(DashboardAccess.RULE)
         @GetMapping("/stats")
         public ApiResponse<Map<String, Long>> stats() {
             return ApiResponse.success(bedService.statusStats());

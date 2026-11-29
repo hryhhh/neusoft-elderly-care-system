@@ -9,6 +9,7 @@ import com.neusoft.elderlycare.common.BusinessException;
 import com.neusoft.elderlycare.common.PageQuery;
 import com.neusoft.elderlycare.controller.BaseCrudController;
 import com.neusoft.elderlycare.entity.Incident;
+import com.neusoft.elderlycare.security.DashboardAccess;
 import com.neusoft.elderlycare.security.DataScopeContext;
 import com.neusoft.elderlycare.service.impl.IncidentServiceImpl;
 import com.neusoft.elderlycare.service.impl.NotificationServiceImpl;
@@ -122,6 +123,7 @@ public class IncidentController extends BaseCrudController<Incident> {
     }
 
     @Operation(summary = "开放事件数", description = "待处置+处置中的事件总数（仪表盘 F7-04 口径）")
+    @PreAuthorize(DashboardAccess.RULE)
     @GetMapping("/open-count")
     public ApiResponse<Long> openCount() {
         return ApiResponse.success(incidentService.lambdaQuery()

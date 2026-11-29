@@ -9,6 +9,7 @@ import com.neusoft.elderlycare.controller.BaseCrudController;
 import com.neusoft.elderlycare.entity.AuditLog;
 import com.neusoft.elderlycare.entity.Customer;
 import com.neusoft.elderlycare.customer.service.CustomerService;
+import com.neusoft.elderlycare.security.DashboardAccess;
 import com.neusoft.elderlycare.security.DataScopeContext;
 import com.neusoft.elderlycare.service.impl.AuditLogServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
@@ -47,6 +48,7 @@ public class CustomerController extends BaseCrudController<Customer> {
     }
 
     @Operation(summary = "统计客户数量", description = "根据入住状态统计客户数量")
+    @PreAuthorize(DashboardAccess.RULE)
     @GetMapping("/count")
     public ApiResponse<Long> count(@RequestParam(required = false) Integer checkedIn) {
         if (checkedIn != null) {
