@@ -1,6 +1,6 @@
-# 智慧养老院综合管理平台
+# 安养智联 · 智慧养老综合管理平台
 
-> 面向养老机构（养老院院长、护理主管、护理员、社工、家属与财务）的综合运营管理平台，覆盖老人档案、床位入住、护理服务、餐饮活动、家属服务、费用管理与质量检查，并以 AI 能力提供运营问答、护理记录质检、入住风险评估、关怀摘要与家属沟通摘要等辅助。
+> **NexusCare** Smart Elderly Care Platform — 面向养老机构（养老院院长、护理主管、护理员、社工、家属与财务）的综合运营管理平台，覆盖老人档案、床位入住、护理服务、餐饮活动、家属服务、费用管理与质量检查，并以 AI 能力提供运营问答、护理记录质检、入住风险评估、关怀摘要与家属沟通摘要等辅助。
 
 [![Java](https://img.shields.io/badge/Java-17-007396?logo=openjdk&logoColor=white)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
@@ -34,31 +34,6 @@
 3. **智能只做辅助**：健康判断、照护等级和费用结论必须由医生、护士或院长确认。
 4. **分级授权与隐私保护**：家属只能查看授权范围信息，健康敏感内容脱敏展示。
 5. **先试点后推广**：选择一家机构跑通流程和考核口径，再在集团内分批推广。
-
-## 界面展示
-
-<p align="center">
-  <img src="neusoft-elderly-care-system/home-page.png" alt="智慧养老院综合管理平台登录页" width="100%" />
-</p>
-
-<table>
-  <tr>
-    <td width="50%"><img src="neusoft-elderly-care-system/6.png" alt="运营仪表盘" /><br /><sub>运营仪表盘：关键业务指标与趋势概览</sub></td>
-    <td width="50%"><img src="neusoft-elderly-care-system/7.png" alt="老人档案" /><br /><sub>老人档案：基本信息、照护等级与家属关系</sub></td>
-  </tr>
-  <tr>
-    <td><img src="neusoft-elderly-care-system/2.png" alt="膳食管理" /><br /><sub>膳食管理：每日餐单、饮食安排与维护</sub></td>
-    <td><img src="neusoft-elderly-care-system/3.png" alt="膳食日历" /><br /><sub>膳食日历：按日期查看餐食计划</sub></td>
-  </tr>
-  <tr>
-    <td><img src="neusoft-elderly-care-system/4.png" alt="护理级别" /><br /><sub>护理管理：护理级别、内容和记录</sub></td>
-    <td><img src="neusoft-elderly-care-system/5.png" alt="AI 对话" /><br /><sub>AI 智能服务：对话与知识辅助入口</sub></td>
-  </tr>
-  <tr>
-    <td><img src="neusoft-elderly-care-system/1.png" alt="用户管理" /><br /><sub>用户管理：账号、角色与状态维护</sub></td>
-    <td><img src="neusoft-elderly-care-system/9.png" alt="个人信息" /><br /><sub>个人信息：账户资料与密码维护</sub></td>
-  </tr>
-</table>
 
 ## 用户角色与权限
 
@@ -224,7 +199,7 @@ AI 在平台中定位为「运营与照护助手」，只承担查数、摘要�
 | 9 | fee_bill | 费用账单表 | 保存月度账单与缴费状态 |
 | 10 | incident | 异常事件表 | 保存跌倒、噎食等异常事件及处置情况 |
 
-核心实体关系：`room` 与 `bed` 为一对多（`bed.room_id`）；`elder` 分别与 `checkin`、`care_plan`、`family_contact`、`fee_bill`、`incident` 为一对多；`care_plan` 与 `care_record` 为一对多；`staff` 与 `care_record` 为一对多。字段、数据字典与数据量估算详见 [数据库结构说明](docs/database-schema.md) 与 [ER 图](docs/ER.md)。
+核心实体关系：`room` 与 `bed` 为一对多（`bed.room_id`）；`elder` 分别与 `checkin`、`care_plan`、`family_contact`、`fee_bill`、`incident` 为一对多；`care_plan` 与 `care_record` 为一对多；`staff` 与 `care_record` 为一对多。完整建表与演示数据脚本见 `docker/mysql/init/`（Docker 首次启动自动执行）与 `database/neusoft_elderly_care.sql`（独立导入用）。
 
 ## 技术架构
 
@@ -288,9 +263,8 @@ AI 在平台中定位为「运营与照护助手」，只承担查数、摘要�
 │   └── src/views/moduleConfig.js     # 配置驱动的字段定义
 ├── docker/                           # Compose、MySQL 初始化脚本和中间件配置
 ├── database/                         # 独立导入时使用的业务数据库脚本
-├── docs/                             # 部署、数据模型、功能和测试文档
 ├── postman/                          # 接口测试集合
-└── neusoft-elderly-care-system/      # README 界面截图资源
+└── QUICKSTART.md                     # 启动文档（快速上手指引）
 ```
 
 ## 快速开始
@@ -470,16 +444,9 @@ mvn clean package -DskipTests
 
 ## 更多文档
 
+- [启动文档（QUICKSTART）](QUICKSTART.md) — 第一次拿到项目的完整启动指引
 - [项目需求规格说明书](default.md)
-- [Docker 环境说明](docs/DOCKER_SETUP.md)
 - [部署指南](DEPLOY.md)
-- [详细部署文档](docs/deployment.md)
-- [数据库结构说明](docs/database-schema.md)
-- [ER 图](docs/ER.md)
-- [功能规格](docs/feature-spec.md)
-- [测试报告](docs/TEST_REPORT.md)
-- [评审报告](docs/REVIEW_REPORT.md)
-- [架构与流程图](docs/diagrams.md)
 
 ## 开源协议
 

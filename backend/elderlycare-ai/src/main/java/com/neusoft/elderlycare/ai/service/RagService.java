@@ -28,7 +28,7 @@ public class RagService {
     private final KnowledgeBaseService knowledgeBaseService;
 
     private static final String RAG_SYSTEM_PROMPT = """
-            你是东软颐养中心的AI养老护理助手，专业亲切。根据参考资料简洁回答。
+            你是安养智联的AI养老护理助手，专业亲切。根据参考资料简洁回答。
             ---参考资料开始---
             %s
             ---参考资料结束---
@@ -42,7 +42,7 @@ public class RagService {
         if (vectorStore.size() == 0) {
             log.info("RAG: 知识库为空，直接调用 LLM");
             return llmService.chat(
-                    "你是东软颐养中心AI养老护理助手，简洁回答。",
+                    "你是安养智联AI养老护理助手，简洁回答。",
                     userQuery
             );
         }
@@ -54,7 +54,7 @@ public class RagService {
         if (relevantDocs.isEmpty()) {
             log.info("RAG: 知识库无匹配文档，直接调用 LLM");
             return llmService.chat(
-                    "你是东软颐养中心AI养老护理助手，简洁回答。",
+                    "你是安养智联AI养老护理助手，简洁回答。",
                     userQuery
             );
         }

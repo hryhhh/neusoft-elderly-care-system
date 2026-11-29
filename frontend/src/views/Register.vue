@@ -17,8 +17,8 @@
           <rect x="50" y="58" width="28" height="12" rx="3" fill="#2f6f62" />
         </svg>
       </div>
-      <p class="eyebrow">Neusoft Elderly Care</p>
-      <h1>加入东软<br />颐养中心</h1>
+      <p class="eyebrow">NexusCare</p>
+      <h1>加入<br />安养智联</h1>
       <p class="brand-desc">注册成为我们的客户，享受专业、贴心的一站式养老照护服务。</p>
     </div>
 

@@ -92,9 +92,10 @@
             <span v-else-if="field.prop === 'nursingItemId'">{{ row.nursingItemName || '-' }}</span>
             <span v-else-if="field.prop === 'staffId'">{{ row.staffName || '-' }}</span>
             <span v-else-if="field.prop === 'carePlanId'">{{ row.carePlanName || row.planName || '-' }}</span>
-            <span v-else-if="field.prop === 'billId'">{{ row.billNo || '-' }}</span>
+            <span v-else-if="field.prop === 'billId'">{{ row.billNo || resolveDropdownLabel('billId', row.billId) }}</span>
             <span v-else-if="field.prop === 'activityId'">{{ row.activityTitle || '-' }}</span>
             <span v-else-if="field.prop === 'planId'">{{ row.planTitle || '-' }}</span>
+            <span v-else-if="dropdownData[field.prop] && dropdownData[field.prop].length">{{ resolveDropdownLabel(field.prop, row[field.prop]) }}</span>
             <span v-else>{{ row[field.prop] ?? '-' }}</span>
           </template>
         </el-table-column>
@@ -250,6 +251,14 @@ function getOptionValue(opt) {
 function getOptionLabel(opt) {
   if (opt !== null && typeof opt === 'object') return opt.label
   return opt
+}
+
+// 表格列通用兜底：用已加载的下拉数据把 ID 解析成名称（如 feeItemId → 收费项目名、billId → 账单编号）
+function resolveDropdownLabel(prop, value) {
+  if (value === null || value === undefined || value === '') return '-'
+  const hit = (dropdownData.value[prop] || [])
+    .find(opt => String(getOptionValue(opt)) === String(value))
+  return hit ? getOptionLabel(hit) : String(value)
 }
 
 // ===================== 通用下拉框数据加载（带缓存） =====================
@@ -726,12 +735,13 @@ async function exportExcel() {
   }
 }
 
-// ★ 改动点：onMounted 只加载表格数据，不加载下拉数据
+// ★ 改动点：onMounted 加载表格数据；含关联字段的模块同时预取下拉数据，供表格列把 ID 解析成名称
 onMounted(() => {
   load()
+  if (dropdownSources[props.module.resource]) loadAllDropdowns()
 })
 
-// ★ 改动点：切换模块时重置下拉缓存，只加载表格数据
+// ★ 改动点：切换模块时重置下拉缓存；含关联字段的模块重新预取
 watch(() => props.module.resource, async () => {
   query.keyword = ''
   query.role = ''
@@ -740,6 +750,7 @@ watch(() => props.module.resource, async () => {
   dropdownData.value = {}
   dropdownLoaded.value = false          // 切换模块时重置下拉缓存
   load()
+  if (dropdownSources[props.module.resource]) loadAllDropdowns()
 })
 
 // 组件销毁时标记，防止异步操作更新已销毁的组件

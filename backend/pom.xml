@@ -16,7 +16,7 @@
     <version>1.0.0</version>
     <packaging>pom</packaging>
     <name>neusoft-elderly-care</name>
-    <description>东软颐养中心管理系统后端</description>
+    <description>安养智联 · 智慧养老综合管理平台后端</description>
 
     <modules>
         <module>elderlycare-common</module>

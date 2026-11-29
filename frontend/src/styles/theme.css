@@ -5,6 +5,16 @@
   --care-sage: #dfeadf;
   --care-warm: #f6efe3;
   --care-gold: #d9a441;
+
+  /* 统一 Element Plus 主色为系统绿（primary 按钮、分页、链接、开关等全局生效） */
+  --el-color-primary: #2f6f62;
+  --el-color-primary-light-3: #6d9a91;
+  --el-color-primary-light-5: #97b7b1;
+  --el-color-primary-light-7: #c1d4d0;
+  --el-color-primary-light-8: #d5e2e0;
+  --el-color-primary-light-9: #eaf1ef;
+  --el-color-primary-dark-2: #26594e;
+
   font-family: "HarmonyOS Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
 }
 

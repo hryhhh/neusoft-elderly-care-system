@@ -21,7 +21,7 @@
           <div class="welcome-icon">
             <el-icon :size="36" color="#2f6f62"><ChatDotRound /></el-icon>
           </div>
-          <h3>您好，我是东软颐养中心 AI 助手</h3>
+          <h3>您好，我是安养智联 AI 助手</h3>
           <p>我可以回答养老护理、健康管理、服务方案等方面的问题。</p>
           <div class="quick-asks">
             <el-button v-for="q in quickQuestions" :key="q" type="primary" plain round size="small" @click="sendMessage(q)">

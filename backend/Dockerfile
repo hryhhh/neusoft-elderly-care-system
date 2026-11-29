@@ -1,5 +1,5 @@
 # ============================================================
-# 东软颐养中心 — 后端多阶段构建
+# 安养智联 — 后端多阶段构建
 # 构建所有微服务模块，生成可运行的 JAR
 # ============================================================
 
@@ -33,7 +33,7 @@ RUN mvn clean package -DskipTests -B
 FROM eclipse-temurin:17-jre-alpine
 
 LABEL maintainer="neusoft-elderlycare"
-LABEL description="东软颐养中心管理系统 — 后端微服务"
+LABEL description="安养智联 · 智慧养老综合管理平台 — 后端微服务"
 
 RUN apk add --no-cache tzdata curl \
     && cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \

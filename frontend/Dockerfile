@@ -1,5 +1,5 @@
 # ============================================================
-# 东软颐养中心 — 前端多阶段构建
+# 安养智联 — 前端多阶段构建
 # Stage 1: Node 构建 Vue 3 应用
 # Stage 2: Nginx 托管静态文件 + 反向代理
 # ============================================================
@@ -21,7 +21,7 @@ RUN npm run build
 FROM nginx:1.25-alpine
 
 LABEL maintainer="neusoft-elderlycare"
-LABEL description="东软颐养中心管理系统 — 前端"
+LABEL description="安养智联 · 智慧养老综合管理平台 — 前端"
 
 # 移除默认配置
 RUN rm /etc/nginx/conf.d/default.conf

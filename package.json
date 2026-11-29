@@ -1,0 +1,23 @@
+{
+  "name": "nexuscare-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "安养智联 · 智慧养老综合管理平台（NexusCare Smart Elderly Care Platform）— 根目录快捷命令",
+  "scripts": {
+    "install:frontend": "npm install --prefix frontend",
+    "dev": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "preview": "npm run preview --prefix frontend",
+    "test": "npm run test --prefix frontend",
+    "test:watch": "npm run test:watch --prefix frontend",
+    "docker:up": "docker compose -f docker/docker-compose.yml -f docker/docker-compose.override.yml up -d --build",
+    "docker:down": "docker compose -f docker/docker-compose.yml -f docker/docker-compose.override.yml down",
+    "docker:logs": "docker compose -f docker/docker-compose.yml -f docker/docker-compose.override.yml logs -f",
+    "docker:ps": "docker compose -f docker/docker-compose.yml -f docker/docker-compose.override.yml ps",
+    "docker:reset": "docker compose -f docker/docker-compose.yml -f docker/docker-compose.override.yml down -v",
+    "docker:health": "bash docker/healthcheck.sh",
+    "docker:prod:up": "docker compose -f docker/docker-compose.prod.yml up -d --build",
+    "docker:prod:logs": "docker compose -f docker/docker-compose.prod.yml logs -f",
+    "docker:prod:down": "docker compose -f docker/docker-compose.prod.yml down"
+  }
+}

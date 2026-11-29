@@ -18,8 +18,8 @@
         </svg>
       </div>
 
-      <p class="eyebrow">Neusoft Elderly Care</p>
-      <h1>东软颐养中心<br />管理系统</h1>
+      <p class="eyebrow">NexusCare</p>
+      <h1>安养智联<br /><span class="h1-sub">智慧养老综合管理平台</span></h1>
       <p class="brand-desc">把入住、床位、护理、膳食与服务关注放进同一个温柔又可靠的工作台。</p>
     </div>
 
@@ -139,6 +139,12 @@ h1 {
   line-height: 1.12;
   margin: 0 0 20px;
   color: #244b42;
+}
+
+h1 .h1-sub {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .brand-desc {

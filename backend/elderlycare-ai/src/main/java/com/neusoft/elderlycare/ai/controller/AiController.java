@@ -26,7 +26,7 @@ public class AiController {
     @Operation(summary = "AI对话", description = "与AI大模型进行对话")
     @PostMapping("/chat")
     public ApiResponse<String> chat(@Valid @RequestBody ChatRequest request) {
-        String systemPrompt = "你是东软颐养中心的AI养老护理助手，专业回答养老护理、健康管理相关问题，语气亲切，回答简洁。";
+        String systemPrompt = "你是安养智联的AI养老护理助手，专业回答养老护理、健康管理相关问题，语气亲切，回答简洁。";
         String result = llmService.chat(systemPrompt, request.getMessage());
         return ApiResponse.success(result);
     }

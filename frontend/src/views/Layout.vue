@@ -19,8 +19,8 @@
           </svg>
         </div>
         <div>
-          <strong>东软颐养中心</strong>
-          <span>Care Operations</span>
+          <strong>安养智联</strong>
+          <span>NexusCare</span>
         </div>
       </div>
 
@@ -66,14 +66,14 @@
       </div>
 
       <div class="aside-footer">
-        <span>Neusoft &copy; 2026</span>
+        <span>NexusCare &copy; 2026</span>
       </div>
     </el-aside>
 
     <el-container class="right-wrap">
       <el-header class="header">
         <div class="header-left">
-          <h2>{{ $route.meta.title || '东软颐养中心管理系统' }}</h2>
+          <h2>{{ $route.meta.title || '安养智联 · 智慧养老综合管理平台' }}</h2>
           <p>今天也把复杂的照护工作梳理得稳稳当当。</p>
         </div>
         <div class="header-right">
