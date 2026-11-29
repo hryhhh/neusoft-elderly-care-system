@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neusoft.elderlycare.mapper.ShiftAssignmentMapper">
+
+    <select id="selectShiftAssignmentPage" resultType="com.neusoft.elderlycare.entity.ShiftAssignment">
+        SELECT sa.id, sa.shift_id, sa.assign_date, sa.staff_id, sa.status, sa.create_time, sa.update_time,
+               s.shift_name,
+               st.name AS staff_name
+        FROM shift_assignment sa
+        LEFT JOIN shift s ON sa.shift_id = s.id AND s.deleted = 0
+        LEFT JOIN staff st ON sa.staff_id = st.id AND st.deleted = 0
+        WHERE sa.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (s.shift_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR st.name LIKE CONCAT('%', #{keyword}, '%')
+                 OR sa.status LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY sa.assign_date DESC, s.start_time ASC
+    </select>
+
+</mapper>

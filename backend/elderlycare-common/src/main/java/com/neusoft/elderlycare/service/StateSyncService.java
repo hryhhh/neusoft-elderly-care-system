@@ -1,5 +1,6 @@
 package com.neusoft.elderlycare.service;
 
+import com.neusoft.elderlycare.common.BedStatus;
 import com.neusoft.elderlycare.entity.Bed;
 import com.neusoft.elderlycare.entity.Customer;
 import com.neusoft.elderlycare.feign.BedFeignClient;
@@ -32,14 +33,13 @@ public class StateSyncService {
     @Autowired(required = false)
     private BedFeignClient bedFeignClient;
 
+    @Autowired(required = false)
+    private BedChangeRecordService bedChangeRecordService;
+
     /**
      * 标记客户已入住（带重试）
      */
-    @Retryable(
-        retryFor = {Exception.class},
-        maxAttempts = 3,
-        backoff = @Backoff(delay = 1000, multiplier = 2)
-    )
+    @Retryable(retryFor = { Exception.class }, maxAttempts = 3, backoff = @Backoff(delay = 1000, multiplier = 2))
     public void markCustomerCheckedIn(Long customerId, LocalDate checkInDate) {
         if (customerFeignClient == null) {
             log.warn("[StateSync] CustomerFeignClient 不可用，跳过客户入住状态同步");
@@ -67,11 +67,7 @@ public class StateSyncService {
     /**
      * 标记客户已退住（带重试）
      */
-    @Retryable(
-        retryFor = {Exception.class},
-        maxAttempts = 3,
-        backoff = @Backoff(delay = 1000, multiplier = 2)
-    )
+    @Retryable(retryFor = { Exception.class }, maxAttempts = 3, backoff = @Backoff(delay = 1000, multiplier = 2))
     public void markCustomerCheckedOut(Long customerId) {
         if (customerFeignClient == null) {
             log.warn("[StateSync] CustomerFeignClient 不可用，跳过客户退住状态同步");
@@ -96,11 +92,7 @@ public class StateSyncService {
     /**
      * 分配床位给客户（带重试）
      */
-    @Retryable(
-        retryFor = {Exception.class},
-        maxAttempts = 3,
-        backoff = @Backoff(delay = 1000, multiplier = 2)
-    )
+    @Retryable(retryFor = { Exception.class }, maxAttempts = 3, backoff = @Backoff(delay = 1000, multiplier = 2))
     public void assignBed(Long bedId, Long customerId) {
         if (bedFeignClient == null) {
             log.warn("[StateSync] BedFeignClient 不可用，跳过床位分配同步");
@@ -112,8 +104,9 @@ public class StateSyncService {
             return;
         }
         bed.setCustomerId(customerId);
-        bed.setStatus("已入住");
+        bed.setStatus(BedStatus.OCCUPIED);
         bedFeignClient.updateById(bed.getId(), bed);
+        recordChange(() -> bedChangeRecordService.recordCheckIn(bedId, customerId, "入住分配床位"));
         log.info("[StateSync] 床位已分配: bedId={}, customerId={}", bedId, customerId);
     }
 
@@ -126,11 +119,7 @@ public class StateSyncService {
     /**
      * 释放床位（带重试）
      */
-    @Retryable(
-        retryFor = {Exception.class},
-        maxAttempts = 3,
-        backoff = @Backoff(delay = 1000, multiplier = 2)
-    )
+    @Retryable(retryFor = { Exception.class }, maxAttempts = 3, backoff = @Backoff(delay = 1000, multiplier = 2))
     public void releaseBed(Long bedId) {
         if (bedFeignClient == null) {
             log.warn("[StateSync] BedFeignClient 不可用，跳过床位释放同步");
@@ -141,9 +130,11 @@ public class StateSyncService {
             log.warn("[StateSync] 床位不存在: bedId={}", bedId);
             return;
         }
+        Long previousCustomerId = bed.getCustomerId();
         bed.setCustomerId(null);
-        bed.setStatus("空闲");
+        bed.setStatus(BedStatus.FREE);
         bedFeignClient.updateById(bed.getId(), bed);
+        recordChange(() -> bedChangeRecordService.recordCheckOut(bedId, previousCustomerId, "退住释放床位"));
         log.info("[StateSync] 床位已释放: bedId={}", bedId);
     }
 
@@ -156,11 +147,7 @@ public class StateSyncService {
     /**
      * 修复客户残留入住状态（带重试）
      */
-    @Retryable(
-        retryFor = {Exception.class},
-        maxAttempts = 3,
-        backoff = @Backoff(delay = 1000, multiplier = 2)
-    )
+    @Retryable(retryFor = { Exception.class }, maxAttempts = 3, backoff = @Backoff(delay = 1000, multiplier = 2))
     public void fixCustomerResidualState(Long customerId) {
         if (customerFeignClient == null) {
             log.warn("[StateSync] CustomerFeignClient 不可用，跳过客户状态修复");
@@ -183,21 +170,19 @@ public class StateSyncService {
     /**
      * 修复床位残留状态（带重试）
      */
-    @Retryable(
-        retryFor = {Exception.class},
-        maxAttempts = 3,
-        backoff = @Backoff(delay = 1000, multiplier = 2)
-    )
+    @Retryable(retryFor = { Exception.class }, maxAttempts = 3, backoff = @Backoff(delay = 1000, multiplier = 2))
     public void fixBedResidualState(Long bedId) {
         if (bedFeignClient == null) {
             log.warn("[StateSync] BedFeignClient 不可用，跳过床位状态修复");
             return;
         }
         Bed bed = bedFeignClient.getById(bedId).getData();
-        if (bed != null && !"空闲".equals(bed.getStatus())) {
+        if (bed != null && !BedStatus.FREE.equals(BedStatus.normalize(bed.getStatus()))) {
+            Long previousCustomerId = bed.getCustomerId();
             bed.setCustomerId(null);
-            bed.setStatus("空闲");
+            bed.setStatus(BedStatus.FREE);
             bedFeignClient.updateById(bed.getId(), bed);
+            recordChange(() -> bedChangeRecordService.recordCheckOut(bedId, previousCustomerId, "残留床位状态修复"));
             log.info("[StateSync] 修复床位残留状态: bedId={}", bedId);
         }
     }
@@ -206,5 +191,20 @@ public class StateSyncService {
     public void recoverFixBedResidualState(Exception e, Long bedId) {
         log.error("[StateSync] 修复床位残留状态最终失败: bedId={}, error={}",
                 bedId, e.getMessage());
+    }
+
+    /**
+     * 床位变更留痕兜底：留痕服务不可用时仅记录日志，不影响主流程。
+     */
+    private void recordChange(Runnable recorder) {
+        if (bedChangeRecordService == null) {
+            log.warn("[StateSync] BedChangeRecordService 不可用，跳过床位变更留痕");
+            return;
+        }
+        try {
+            recorder.run();
+        } catch (Exception e) {
+            log.error("[StateSync] 床位变更留痕异常: error={}", e.getMessage());
+        }
     }
 }

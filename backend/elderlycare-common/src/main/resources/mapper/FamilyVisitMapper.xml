@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neusoft.elderlycare.mapper.FamilyVisitMapper">
+
+    <select id="selectFamilyVisitPage" resultType="com.neusoft.elderlycare.entity.FamilyVisit">
+        SELECT v.id, v.elder_id, v.visitor_name, v.relation, v.visit_time, v.headcount, v.items,
+               v.notice, v.pending_communication, v.record_by, v.create_time, v.update_time,
+               c.name AS elder_name
+        FROM family_visit v
+        LEFT JOIN customer c ON v.elder_id = c.id AND c.deleted = 0
+        WHERE v.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (v.visitor_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR c.name LIKE CONCAT('%', #{keyword}, '%')
+                 OR v.relation LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY v.visit_time DESC
+    </select>
+
+</mapper>

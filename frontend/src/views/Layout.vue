@@ -76,31 +76,41 @@
           <h2>{{ $route.meta.title || '东软颐养中心管理系统' }}</h2>
           <p>今天也把复杂的照护工作梳理得稳稳当当。</p>
         </div>
-        <el-dropdown trigger="click">
-          <div class="user">
-            <el-avatar :size="36" class="user-avatar">
-              {{ userStore.user?.name?.slice(0, 1) }}
-            </el-avatar>
-            <div class="user-meta">
-              <span class="user-name">{{ userStore.user?.name }}</span>
-              <span class="user-role">{{ roleName }}</span>
+        <div class="header-right">
+          <!-- P0-5 我的站内通知（未读红点） -->
+          <el-badge :value="unreadCount" :hidden="!unreadCount" :max="99" class="notice-badge">
+            <el-button circle text class="notice-btn" @click="openNotifications">
+              <el-icon :size="20">
+                <Bell />
+              </el-icon>
+            </el-button>
+          </el-badge>
+          <el-dropdown trigger="click">
+            <div class="user">
+              <el-avatar :size="36" class="user-avatar">
+                {{ userStore.user?.name?.slice(0, 1) }}
+              </el-avatar>
+              <div class="user-meta">
+                <span class="user-name">{{ userStore.user?.name }}</span>
+                <span class="user-role">{{ roleName }}</span>
+              </div>
             </div>
-          </div>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item @click="$router.push('/profile')">
-                <el-icon>
-                  <User />
-                </el-icon>个人信息
-              </el-dropdown-item>
-              <el-dropdown-item divided @click="logout">
-                <el-icon>
-                  <SwitchButton />
-                </el-icon>退出登录
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click="$router.push('/profile')">
+                  <el-icon>
+                    <User />
+                  </el-icon>个人信息
+                </el-dropdown-item>
+                <el-dropdown-item divided @click="logout">
+                  <el-icon>
+                    <SwitchButton />
+                  </el-icon>退出登录
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
       </el-header>
 
       <el-main class="main">
@@ -111,28 +121,129 @@
         </router-view>
       </el-main>
     </el-container>
+
+    <!-- P0-5 我的通知抽屉 -->
+    <el-drawer v-model="noticeVisible" title="我的通知" size="420px">
+      <div class="notice-toolbar">
+        <el-button size="small" text type="primary" :disabled="!unreadCount" @click="markAllRead">
+          全部已读
+        </el-button>
+        <el-button size="small" text @click="loadNotifications">刷新</el-button>
+      </div>
+      <el-empty v-if="!notifications.length && !noticeLoading" description="暂无通知" />
+      <div v-for="item in notifications" :key="item.id" class="notice-item"
+        :class="{ unread: !item.readFlag, [`lv-${item.level}`]: true }" @click="onNoticeClick(item)">
+        <div class="notice-item-head">
+          <el-tag v-if="item.level" :type="levelTagType(item.level)" size="small" effect="light">{{ item.level }}</el-tag>
+          <span class="notice-title">{{ item.title }}</span>
+        </div>
+        <div class="notice-content">{{ item.content }}</div>
+        <div class="notice-foot">
+          <span>{{ formatTime(item.createTime) }}</span>
+          <el-button v-if="!item.readFlag" link type="primary" size="small"
+            @click.stop="markRead(item)">标记已读</el-button>
+          <span v-else class="notice-read-label">已读</span>
+        </div>
+      </div>
+    </el-drawer>
   </el-container>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { menuGroups } from '../router'
 import { useUserStore } from '../stores/user'
+import request from '../utils/request'
 import {
   DataAnalysis, UserFilled, Avatar, House, CirclePlus, Remove, Van,
   Food, Calendar, Connection, Star, ShoppingCart, Medal, FirstAidKit,
-  DocumentChecked, User, Document, SwitchButton
+  DocumentChecked, User, Document, SwitchButton, Bell,
+  OfficeBuilding, Switch, Warning, CopyDocument, TrendCharts, Location,
+  Wallet, Tickets, SetUp, Money, Discount, Setting, Key, Menu, Cpu,
+  ChatLineSquare, ChatDotRound, Search, Collection, Memo
 } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const userStore = useUserStore()
 
+// ===================== P0-5 站内通知 =====================
+const unreadCount = ref(0)
+const noticeVisible = ref(false)
+const noticeLoading = ref(false)
+const notifications = ref([])
+let noticeTimer = null
+
+const refreshUnread = async () => {
+  try {
+    unreadCount.value = await request.get('/notifications/unread-count')
+  } catch (e) {
+    // 静默：轮询失败不打扰用户
+  }
+}
+
+const loadNotifications = async () => {
+  noticeLoading.value = true
+  try {
+    const page = await request.get('/notifications/my', { params: { current: 1, size: 50 } })
+    notifications.value = page?.records || []
+    await refreshUnread()
+  } finally {
+    noticeLoading.value = false
+  }
+}
+
+const openNotifications = () => {
+  noticeVisible.value = true
+  loadNotifications()
+}
+
+const markRead = async (item) => {
+  await request.put(`/notifications/${item.id}/read`)
+  item.readFlag = 1
+  await refreshUnread()
+}
+
+const markAllRead = async () => {
+  await request.put('/notifications/read-all')
+  notifications.value.forEach(n => { n.readFlag = 1 })
+  await refreshUnread()
+}
+
+const onNoticeClick = (item) => {
+  if (!item.readFlag) {
+    markRead(item)
+  }
+  if (item.bizType === 'incident' && item.bizId) {
+    noticeVisible.value = false
+    router.push('/incidents')
+  }
+}
+
+const levelTagType = (level) => ({
+  较重: 'warning',
+  严重: 'danger',
+  重大: 'danger'
+}[level] || 'info')
+
+const formatTime = (t) => (t ? String(t).replace('T', ' ').slice(0, 16) : '')
+
+onMounted(() => {
+  refreshUnread()
+  noticeTimer = setInterval(refreshUnread, 30000)
+})
+onBeforeUnmount(() => {
+  if (noticeTimer) clearInterval(noticeTimer)
+})
+
 const roleName = computed(() => ({
   ROLE_ADMIN: '管理员',
+  ROLE_SUPERVISOR: '院长',
   ROLE_MANAGER: '健康管家',
   ROLE_NURSE: '护士',
-  ROLE_USER: '入住老人'
+  ROLE_SOCIAL_WORKER: '社工',
+  ROLE_FINANCE: '财务',
+  ROLE_USER: '家属'
 }[userStore.role] || '未知'))
 
 const filteredMenuGroups = computed(() =>
@@ -300,6 +411,88 @@ const logout = () => {
   margin: 0;
   color: #8aaa9e;
   font-size: 13px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.notice-btn {
+  color: #244b42;
+}
+
+.notice-badge {
+  display: flex;
+  align-items: center;
+}
+
+.notice-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.notice-item {
+  padding: 12px 14px;
+  border: 1px solid #e8f0ed;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+  background: #fff;
+}
+
+.notice-item:hover {
+  box-shadow: 0 4px 14px rgba(36, 75, 66, 0.1);
+}
+
+.notice-item.unread {
+  border-left: 4px solid #2f6f62;
+  background: #f4faf8;
+}
+
+.notice-item.lv-严重.unread,
+.notice-item.lv-重大.unread {
+  border-left-color: #d9534f;
+}
+
+.notice-item.lv-较重.unread {
+  border-left-color: #e6a23c;
+}
+
+.notice-item-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notice-title {
+  font-weight: 600;
+  color: #244b42;
+  font-size: 14px;
+}
+
+.notice-content {
+  margin-top: 6px;
+  color: #5f7d73;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.notice-foot {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #9fb8af;
+  font-size: 12px;
+}
+
+.notice-read-label {
+  color: #b8ccc4;
 }
 
 .user {

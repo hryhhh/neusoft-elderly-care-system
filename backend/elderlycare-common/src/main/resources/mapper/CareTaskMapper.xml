@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neusoft.elderlycare.mapper.CareTaskMapper">
+
+    <select id="selectCareTaskPage" resultType="com.neusoft.elderlycare.entity.CareTask">
+        SELECT t.id, t.care_plan_id, t.care_plan_item_id, t.elder_id, t.nursing_item_id, t.staff_id,
+               t.scheduled_time, t.deadline, t.status, t.nursing_record_id, t.gen_batch_no,
+               t.create_time, t.update_time,
+               c.name AS elder_name,
+               cp.plan_name AS care_plan_name,
+               ni.item_name AS nursing_item_name,
+               st.name AS staff_name
+        FROM care_task t
+        LEFT JOIN customer c ON t.elder_id = c.id AND c.deleted = 0
+        LEFT JOIN care_plan cp ON t.care_plan_id = cp.id AND cp.deleted = 0
+        LEFT JOIN nursing_item ni ON t.nursing_item_id = ni.id AND ni.deleted = 0
+        LEFT JOIN staff st ON t.staff_id = st.id AND st.deleted = 0
+        WHERE t.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (c.name LIKE CONCAT('%', #{keyword}, '%')
+                 OR cp.plan_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR ni.item_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR st.name LIKE CONCAT('%', #{keyword}, '%')
+                 OR t.status LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY t.scheduled_time ASC
+    </select>
+
+</mapper>

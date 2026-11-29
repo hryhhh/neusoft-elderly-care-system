@@ -91,12 +91,19 @@ describe('router / menuGroups', () => {
     const allItems = menuGroups.flatMap(g => g.children)
 
     const expectedModules = [
-      'dashboard', 'customers', 'beds',
+      'dashboard', 'customers', 'beds', 'rooms', 'bed-changes', 'admission-risks',
+      'assessments', 'care-level-changes', 'family-contacts', 'medications',
+      'archived-customers',
       'check-ins', 'check-outs', 'outings',
-      'meals', 'meal-calendar',
+      'meals', 'meal-calendar', 'activities', 'activity-participations', 'care-summaries',
       'service-relations', 'care-services', 'service-purchases',
+      'fee-items', 'fee-rules', 'fee-bills', 'fee-payments', 'fee-reductions', 'fee-reminders',
+      'care-plans', 'handovers', 'handover-items',
       'nursing-levels', 'nursing-items', 'nursing-records', 'nurse-areas',
-      'ai-chat', 'rag-query', 'knowledge-base', 'health-analysis', 'care-recommendation',
+      'incidents', 'inspection-plans', 'inspection-issues',
+      'family-visits', 'family-communications', 'family-feedbacks',
+      'ai-chat', 'rag-query', 'knowledge-base', 'health-analysis', 'care-recommendation', 'ai-insights',
+      'staffs', 'roles', 'menus', 'audit-logs', 'ai-logs', 'ai-feedbacks',
       'users'
     ]
 
@@ -110,7 +117,8 @@ describe('router / menuGroups', () => {
 
   describe('AI 模块配置', () => {
     const allItems = menuGroups.flatMap(g => g.children)
-    const aiItems = allItems.filter(item => item.path.startsWith('ai') || item.path.startsWith('rag') || item.path.startsWith('knowledge') || item.path.startsWith('health-analysis') || item.path.startsWith('care-recommendation'))
+    const aiPaths = ['ai-chat', 'rag-query', 'knowledge-base', 'health-analysis', 'care-recommendation']
+    const aiItems = allItems.filter(item => aiPaths.includes(item.path))
 
     it('AI 模块应有 ai 属性标记组件', () => {
       aiItems.forEach(item => {

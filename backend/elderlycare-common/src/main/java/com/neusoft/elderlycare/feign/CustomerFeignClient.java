@@ -17,6 +17,9 @@ public interface CustomerFeignClient {
     @GetMapping("/count")
     ApiResponse<Long> count(@RequestParam(required = false) Integer checkedIn);
 
+    @GetMapping("/ids")
+    ApiResponse<java.util.List<Long>> ids(@RequestParam(required = false) Integer checkedIn);
+
     @PutMapping("/{id}")
     ApiResponse<Boolean> updateById(@PathVariable("id") Long id, @RequestBody Customer customer);
 }

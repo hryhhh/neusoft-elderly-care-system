@@ -16,9 +16,10 @@ spring:
         auto-startup: true
 
 ai:
-  api-key: ${AI_API_KEY:your-api-key}
-  base-url: ${AI_BASE_URL:https://api.xiaomimimo.com/anthropic}
-  model: ${AI_MODEL:mimo-v2.5}
-  embedding-model: ${AI_EMBEDDING_MODEL:text-embedding-v1}
+  api-key: ${AI_API_KEY:}
+  base-url: ${AI_BASE_URL:https://api.deepseek.com}
+  model: ${AI_MODEL:deepseek-chat}
+  # 配置 Embedding 模型（如 DashScope text-embedding-v4）可启用语义级 RAG；留空时自动降级
+  embedding-model: ${AI_EMBEDDING_MODEL:}
   max-tokens: ${AI_MAX_TOKENS:2048}
   temperature: ${AI_TEMPERATURE:0.3}

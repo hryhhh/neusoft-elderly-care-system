@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neusoft.elderlycare.mapper.CareSummaryMapper">
+
+    <select id="selectCareSummaryPage" resultType="com.neusoft.elderlycare.entity.CareSummary">
+        SELECT cs.id, cs.elder_id, cs.period, cs.summary, cs.activity_suggestions, cs.source_refs,
+               cs.confirm_by, cs.confirm_at, cs.push_status, cs.create_time, cs.update_time,
+               c.name AS elder_name
+        FROM care_summary cs
+        LEFT JOIN customer c ON cs.elder_id = c.id AND c.deleted = 0
+        WHERE cs.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (c.name LIKE CONCAT('%', #{keyword}, '%')
+                 OR cs.period LIKE CONCAT('%', #{keyword}, '%')
+                 OR cs.summary LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY cs.period DESC
+    </select>
+
+</mapper>

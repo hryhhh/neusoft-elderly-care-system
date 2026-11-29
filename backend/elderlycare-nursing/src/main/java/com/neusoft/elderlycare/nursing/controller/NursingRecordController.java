@@ -20,7 +20,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/nursing-records")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','MANAGER','NURSE','USER')")
+@PreAuthorize("hasAnyRole('ADMIN','MANAGER','SUPERVISOR','NURSE')")
 @Tag(name = "护理记录", description = "护理执行记录")
 public class NursingRecordController extends BaseCrudController<NursingRecord> {
     private final NursingRecordService recordService;

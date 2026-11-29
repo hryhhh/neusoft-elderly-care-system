@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neusoft.elderlycare.mapper.FeeReminderMapper">
+
+    <select id="selectFeeReminderPage" resultType="com.neusoft.elderlycare.entity.FeeReminder">
+        SELECT r.id, r.bill_id, r.elder_id, r.aging_days, r.unpaid_amount, r.reminder_type,
+               r.status, r.push_time, r.create_time, r.update_time,
+               b.bill_no AS bill_no,
+               c.name AS elder_name
+        FROM fee_reminder r
+        LEFT JOIN fee_bill b ON r.bill_id = b.id AND b.deleted = 0
+        LEFT JOIN customer c ON r.elder_id = c.id AND c.deleted = 0
+        WHERE r.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (b.bill_no LIKE CONCAT('%', #{keyword}, '%')
+                 OR c.name LIKE CONCAT('%', #{keyword}, '%')
+                 OR r.reminder_type LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY r.aging_days DESC
+    </select>
+
+</mapper>

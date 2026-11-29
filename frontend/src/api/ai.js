@@ -77,3 +77,25 @@ export const careRecommendation = (data) =>
     () => request.post('/ai/analyze/care', data),
     () => MOCK.careRecommendation(data.customerName)
   )
+
+// ==================== AI 业务能力专用入口（A-01~A-05，请求参数风格） ====================
+
+// A-01 养老运营问答
+export const opsQuery = (question) => request.post('/ai/ops/query', null, { params: { question } })
+
+// A-02 护理记录质检
+export const nursingQualityCheck = (elderId, days = 7) =>
+  request.post('/ai/nursing-quality/check', null, { params: { elderId, days } })
+
+// A-03 入住风险 AI 评估 + 人工确认
+export const admissionRiskGenerate = (elderId) =>
+  request.post('/ai/admission-risk/generate', null, { params: { elderId } })
+export const admissionRiskConfirm = (riskId) => request.post(`/ai/admission-risk/${riskId}/confirm`)
+
+// A-04 关怀摘要生成（写 care_summary，待社工资确认）
+export const careSummaryGenerate = (elderId, period) =>
+  request.post('/ai/care-summary/generate', null, { params: { elderId, period } })
+
+// A-05 家属沟通摘要（要点卡 + 沟通草稿）
+export const familyCommSummary = (elderId) =>
+  request.post('/ai/family-comm/summary', null, { params: { elderId } })

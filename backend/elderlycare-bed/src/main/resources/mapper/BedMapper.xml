@@ -4,7 +4,7 @@
 <mapper namespace="com.neusoft.elderlycare.bed.mapper.BedMapper">
 
     <select id="selectBedPage" resultType="com.neusoft.elderlycare.entity.Bed">
-        SELECT b.id, b.room_no, b.bed_no, b.status, b.customer_id,
+        SELECT b.id, b.room_no, b.bed_no, b.status, b.customer_id, b.bed_type,
                b.create_time, b.update_time,
                c.name AS customer_name
         FROM bed b

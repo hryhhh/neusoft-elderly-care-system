@@ -6,12 +6,14 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
 @EnableDiscoveryClient
 @EnableFeignClients(basePackages = "com.neusoft.elderlycare.feign")
+@EnableScheduling
 @ComponentScan(basePackages = "com.neusoft.elderlycare")
-@MapperScan({"com.neusoft.elderlycare.servicemodule.mapper", "com.neusoft.elderlycare.mapper"})
+@MapperScan({ "com.neusoft.elderlycare.servicemodule.mapper", "com.neusoft.elderlycare.mapper" })
 public class ServiceModuleApplication {
     public static void main(String[] args) {
         SpringApplication.run(ServiceModuleApplication.class, args);

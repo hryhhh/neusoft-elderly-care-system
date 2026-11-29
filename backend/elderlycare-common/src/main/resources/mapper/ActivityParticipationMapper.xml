@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neusoft.elderlycare.mapper.ActivityParticipationMapper">
+
+    <select id="selectActivityParticipationPage" resultType="com.neusoft.elderlycare.entity.ActivityParticipation">
+        SELECT ap.id, ap.activity_id, ap.elder_id, ap.intent, ap.actual_status, ap.mood, ap.remark,
+               ap.create_time, ap.update_time,
+               c.name AS elder_name,
+               a.title AS activity_title
+        FROM activity_participation ap
+        LEFT JOIN customer c ON ap.elder_id = c.id AND c.deleted = 0
+        LEFT JOIN activity a ON ap.activity_id = a.id AND a.deleted = 0
+        WHERE ap.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (c.name LIKE CONCAT('%', #{keyword}, '%')
+                 OR a.title LIKE CONCAT('%', #{keyword}, '%')
+                 OR ap.intent LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY ap.create_time DESC
+    </select>
+
+</mapper>

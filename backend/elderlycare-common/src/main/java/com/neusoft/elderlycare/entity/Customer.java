@@ -32,6 +32,16 @@ public class Customer extends BaseEntity {
     private String healthStatus;
     @Schema(description = "备注")
     private String remark;
-    @Schema(description = "是否在住", example = "1", allowableValues = {"0","1"})
+    @Schema(description = "是否在住", example = "1", allowableValues = { "0", "1" })
     private Integer checkedIn;
+    @Schema(description = "照护等级", allowableValues = { "自理", "介助一级", "介助二级", "介护一级", "介护二级" })
+    private String careLevel;
+    @Schema(description = "出生日期")
+    private LocalDate birthday;
+    @Schema(description = "起居习惯")
+    private String habitNote;
+    @Schema(description = "在住状态", allowableValues = { "在住", "退住", "转介" })
+    private String status;
+    @Schema(description = "所属护理单元 nurse_area.id")
+    private Long unitId;
 }

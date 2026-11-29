@@ -25,6 +25,14 @@ public class BaseEntity {
     @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updateTime;
 
+    @Schema(description = "创建人 sys_user.id")
+    @TableField(fill = FieldFill.INSERT)
+    private Long createdBy;
+
+    @Schema(description = "更新人 sys_user.id")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private Long updatedBy;
+
     @Schema(description = "逻辑删除标记")
     @TableLogic
     @TableField(select = false, fill = FieldFill.INSERT)

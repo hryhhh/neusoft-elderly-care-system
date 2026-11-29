@@ -6,6 +6,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
+import java.time.LocalDateTime;
+
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("sys_user")
@@ -22,8 +24,14 @@ public class SysUser extends BaseEntity {
     private Integer age;
     @Schema(description = "性别", example = "男")
     private String gender;
-    @Schema(description = "角色", example = "ADMIN", allowableValues = {"ADMIN","MANAGER","USER"})
+    @Schema(description = "角色", example = "ADMIN", allowableValues = { "ADMIN", "MANAGER", "USER" })
     private String role;
-    @Schema(description = "账号状态", example = "1", allowableValues = {"0","1"})
+    @Schema(description = "账号状态", example = "1", allowableValues = { "0", "1" })
     private Integer enabled;
+    @Schema(description = "所属护理单元", example = "1")
+    private Long unitId;
+    @Schema(description = "P0-6 连续登录失败次数")
+    private Integer failCount;
+    @Schema(description = "P0-6 锁定截止时间（失败5次后锁定30分钟）")
+    private LocalDateTime lockUntil;
 }

@@ -41,6 +41,20 @@ spring:
             - Path=/api/customers/**
           filters:
             - StripPrefix=1
+        # 老人档案扩展（能力评估/照护等级变更/家属授权/用药档案）
+        - id: customer-ext
+          uri: lb://elderlycare-customer
+          predicates:
+            - Path=/api/assessments/**,/api/care-level-changes/**,/api/family-contacts/**,/api/medications/**
+          filters:
+            - StripPrefix=1
+        # 家属服务（探视/沟通/投诉，F5）
+        - id: family-service
+          uri: lb://elderlycare-customer
+          predicates:
+            - Path=/api/family-visits/**,/api/family-communications/**,/api/family-feedbacks/**
+          filters:
+            - StripPrefix=1
         # 文件上传
         - id: upload
           uri: lb://elderlycare-customer
@@ -53,6 +67,13 @@ spring:
           uri: lb://elderlycare-bed
           predicates:
             - Path=/api/beds/**
+          filters:
+            - StripPrefix=1
+        # 床位扩展（房间/床位变更/入住风险/迁移冲突）
+        - id: bed-ext
+          uri: lb://elderlycare-bed
+          predicates:
+            - Path=/api/rooms/**,/api/bed-changes/**,/api/admission-risks/**,/api/bed-migration-conflicts/**
           filters:
             - StripPrefix=1
         # 入住服务
@@ -76,11 +97,32 @@ spring:
             - Path=/api/care-services/**,/api/service-relations/**,/api/service-purchases/**
           filters:
             - StripPrefix=1
+        # 费用管理
+        - id: fee
+          uri: lb://elderlycare-service
+          predicates:
+            - Path=/api/fee-items/**,/api/fee-rules/**,/api/fee-bills/**,/api/fee-payments/**,/api/fee-reductions/**,/api/fee-reminders/**
+          filters:
+            - StripPrefix=1
         # 护理服务
         - id: nursing
           uri: lb://elderlycare-nursing
           predicates:
             - Path=/api/nursing-levels/**,/api/nursing-items/**,/api/nursing-records/**,/api/nurse-areas/**
+          filters:
+            - StripPrefix=1
+        # 护理闭环扩展（护理计划/任务/排班/交接班，F3）+ 质量检查（异常事件/检查计划/整改，F7）
+        - id: nursing-ext
+          uri: lb://elderlycare-nursing
+          predicates:
+            - Path=/api/care-plans/**,/api/care-plan-items/**,/api/care-tasks/**,/api/shifts/**,/api/shift-assignments/**,/api/handovers/**,/api/handover-items/**,/api/incidents/**,/api/inspection-plans/**,/api/inspection-issues/**
+          filters:
+            - StripPrefix=1
+        # 餐饮活动扩展（活动计划/参与记录/关怀摘要，F4）
+        - id: meal-ext
+          uri: lb://elderlycare-meal
+          predicates:
+            - Path=/api/activities/**,/api/activity-participations/**,/api/care-summaries/**
           filters:
             - StripPrefix=1
         # 仪表盘
@@ -97,6 +139,20 @@ spring:
             - Path=/api/ai/**
           filters:
             - StripPrefix=1
+        # AI 审计与反馈
+        - id: ai-ext
+          uri: lb://elderlycare-ai
+          predicates:
+            - Path=/api/ai-logs/**,/api/ai-feedbacks/**
+          filters:
+            - StripPrefix=1
+        # 系统管理扩展（员工/角色/菜单/审计/站内通知）
+        - id: user-ext
+          uri: lb://elderlycare-user
+          predicates:
+            - Path=/api/staffs/**,/api/roles/**,/api/menus/**,/api/audit-logs/**,/api/notifications/**
+          filters:
+            - StripPrefix=1
       globalcors:
         cors-configurations:
           '[/**]':
@@ -108,3 +164,7 @@ spring:
 logging:
   level:
     org.springframework.cloud.gateway: info
+
+# P0-1 网关全局鉴权：与业务服务共用同一密钥（环境变量 JWT_SECRET）
+jwt:
+  secret: ${JWT_SECRET:neusoft-elderly-care-dev-secret-key-2026}

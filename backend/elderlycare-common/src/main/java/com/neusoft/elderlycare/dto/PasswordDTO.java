@@ -9,7 +9,7 @@ import lombok.Data;
 @Schema(description = "修改密码请求参数")
 public class PasswordDTO {
     @NotBlank(message = "新密码不能为空")
-    @Size(min = 6, max = 50, message = "密码长度6-50位")
-    @Schema(description = "新密码", example = "654321")
+    @Size(min = 8, max = 50, message = "密码至少8位")
+    @Schema(description = "新密码", example = "Abcdefg1")
     private String password;
 }

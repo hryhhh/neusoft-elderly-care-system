@@ -29,7 +29,7 @@ import java.util.*;
 @RestController
 @RequestMapping("/meals")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','MANAGER','NURSE','USER')")
+@PreAuthorize("hasAnyRole('ADMIN','MANAGER','SUPERVISOR','NURSE','SOCIAL_WORKER')")
 @Tag(name = "膳食管理", description = "膳食信息 CRUD")
 public class MealController {
 

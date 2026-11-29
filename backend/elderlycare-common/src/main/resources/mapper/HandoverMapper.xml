@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neusoft.elderlycare.mapper.HandoverMapper">
+
+    <select id="selectHandoverPage" resultType="com.neusoft.elderlycare.entity.Handover">
+        SELECT h.id, h.handover_date, h.shift_type, h.outgoing_staff_id, h.incoming_staff_id,
+               h.summary, h.confirmed, h.confirmed_by, h.confirmed_at, h.create_time, h.update_time,
+               s1.name AS outgoing_name,
+               s2.name AS incoming_name
+        FROM handover h
+        LEFT JOIN staff s1 ON h.outgoing_staff_id = s1.id AND s1.deleted = 0
+        LEFT JOIN staff s2 ON h.incoming_staff_id = s2.id AND s2.deleted = 0
+        WHERE h.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (h.shift_type LIKE CONCAT('%', #{keyword}, '%')
+                 OR h.summary LIKE CONCAT('%', #{keyword}, '%')
+                 OR s1.name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY h.handover_date DESC, h.shift_type ASC
+    </select>
+
+</mapper>

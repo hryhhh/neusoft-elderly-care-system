@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/nursing-levels")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','MANAGER','NURSE','USER')")
+@PreAuthorize("hasAnyRole('ADMIN','MANAGER','SUPERVISOR','NURSE')")
 @Tag(name = "护理级别", description = "护理级别与收费标准")
 public class NursingLevelController extends BaseCrudController<NursingLevel> {
     private final NursingLevelService levelService;

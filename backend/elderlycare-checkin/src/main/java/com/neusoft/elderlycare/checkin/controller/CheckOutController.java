@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/check-outs")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+@PreAuthorize("hasAnyRole('ADMIN','MANAGER','SUPERVISOR')")
 @Tag(name = "退住登记", description = "客户退住登记")
 public class CheckOutController extends BaseCrudController<CheckOut> {
     private final CheckOutService checkOutService;

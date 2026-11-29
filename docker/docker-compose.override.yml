@@ -1,0 +1,5 @@
+# 本地环境覆盖:宿主机 6379 已被其他项目占用,
+# elderlycare-redis 仅容器网络内部使用,去除宿主机端口映射
+services:
+  redis:
+    ports: !override []

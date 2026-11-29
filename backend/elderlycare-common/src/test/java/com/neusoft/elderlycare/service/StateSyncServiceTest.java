@@ -98,7 +98,7 @@ class StateSyncServiceTest {
     // ==================== assignBed ====================
 
     @Test
-    @DisplayName("assignBed 应设置床位状态为已入住并关联客户")
+    @DisplayName("assignBed 应设置床位状态为占用并关联客户")
     void assignBed_success() {
         Bed bed = new Bed();
         bed.setId(10L);
@@ -109,7 +109,7 @@ class StateSyncServiceTest {
 
         stateSyncService.assignBed(10L, 1L);
 
-        assertEquals("已入住", bed.getStatus());
+        assertEquals("占用", bed.getStatus());
         assertEquals(1L, bed.getCustomerId());
         verify(bedFeignClient).updateById(eq(10L), any());
     }
@@ -130,7 +130,7 @@ class StateSyncServiceTest {
     void releaseBed_success() {
         Bed bed = new Bed();
         bed.setId(10L);
-        bed.setStatus("已入住");
+        bed.setStatus("占用");
         bed.setCustomerId(1L);
 
         when(bedFeignClient.getById(10L)).thenReturn(ApiResponse.success(bed));
@@ -181,7 +181,7 @@ class StateSyncServiceTest {
     void fixBedResidualState_success() {
         Bed bed = new Bed();
         bed.setId(10L);
-        bed.setStatus("已入住");
+        bed.setStatus("占用");
         bed.setCustomerId(1L);
 
         when(bedFeignClient.getById(10L)).thenReturn(ApiResponse.success(bed));

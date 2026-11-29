@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neusoft.elderlycare.mapper.InspectionIssueMapper">
+
+    <select id="selectInspectionIssuePage" resultType="com.neusoft.elderlycare.entity.InspectionIssue">
+        SELECT i.id, i.plan_id, i.issue_desc, i.risk_level, i.owner_id, i.deadline, i.status,
+               i.handle_result, i.reviewer_id, i.review_time, i.create_time, i.update_time,
+               s.name AS owner_name,
+               p.title AS plan_title
+        FROM inspection_issue i
+        LEFT JOIN staff s ON i.owner_id = s.id AND s.deleted = 0
+        LEFT JOIN inspection_plan p ON i.plan_id = p.id AND p.deleted = 0
+        WHERE i.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (i.issue_desc LIKE CONCAT('%', #{keyword}, '%')
+                 OR p.title LIKE CONCAT('%', #{keyword}, '%')
+                 OR i.risk_level LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY i.deadline ASC
+    </select>
+
+</mapper>

@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/service-relations")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+@PreAuthorize("hasAnyRole('ADMIN','MANAGER','SUPERVISOR')")
 @Tag(name = "服务对象", description = "客户与健康管家关联")
 public class ServiceRelationController extends BaseCrudController<ServiceRelation> {
     private final ServiceRelationService relationService;

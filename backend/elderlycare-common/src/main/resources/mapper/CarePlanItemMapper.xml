@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neusoft.elderlycare.mapper.CarePlanItemMapper">
+
+    <select id="selectCarePlanItemPage" resultType="com.neusoft.elderlycare.entity.CarePlanItem">
+        SELECT pi.id, pi.care_plan_id, pi.nursing_item_id, pi.frequency, pi.execution_time,
+               pi.requirements, pi.remark, pi.create_time, pi.update_time,
+               ni.item_name AS nursing_item_name,
+               cp.plan_name AS care_plan_name
+        FROM care_plan_item pi
+        LEFT JOIN nursing_item ni ON pi.nursing_item_id = ni.id AND ni.deleted = 0
+        LEFT JOIN care_plan cp ON pi.care_plan_id = cp.id AND cp.deleted = 0
+        WHERE pi.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (ni.item_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR cp.plan_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR pi.frequency LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY pi.execution_time ASC
+    </select>
+
+</mapper>

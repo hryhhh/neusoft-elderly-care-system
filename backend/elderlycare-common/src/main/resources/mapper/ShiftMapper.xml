@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neusoft.elderlycare.mapper.ShiftMapper">
+
+    <select id="selectShiftPage" resultType="com.neusoft.elderlycare.entity.Shift">
+        SELECT s.id, s.shift_name, s.start_time, s.end_time, s.remark, s.create_time, s.update_time,
+               (SELECT COUNT(*) FROM shift_assignment sa
+                 WHERE sa.shift_id = s.id AND sa.assign_date = CURDATE() AND sa.deleted = 0) AS assignment_count
+        FROM shift s
+        WHERE s.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (s.shift_name LIKE CONCAT('%', #{keyword}, '%') OR s.remark LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY s.start_time ASC
+    </select>
+
+</mapper>

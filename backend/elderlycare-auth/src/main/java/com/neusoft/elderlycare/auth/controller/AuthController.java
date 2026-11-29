@@ -5,6 +5,7 @@ import com.neusoft.elderlycare.dto.LoginDTO;
 import com.neusoft.elderlycare.dto.PasswordDTO;
 import com.neusoft.elderlycare.dto.RegisterDTO;
 import com.neusoft.elderlycare.entity.SysUser;
+import com.neusoft.elderlycare.service.RbacService;
 import com.neusoft.elderlycare.service.SysUserService;
 import com.neusoft.elderlycare.vo.LoginVO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -13,12 +14,15 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
 @Tag(name = "认证管理", description = "登录、注册、获取当前用户")
 public class AuthController {
     private final SysUserService userService;
+    private final RbacService rbacService;
 
     @Operation(summary = "用户登录", description = "手机号+密码登录，返回JWT Token")
     @PostMapping("/login")
@@ -36,6 +40,15 @@ public class AuthController {
     @GetMapping("/me")
     public ApiResponse<SysUser> me() {
         return ApiResponse.success(userService.currentUser());
+    }
+
+    @Operation(summary = "获取当前用户权限档案", description = "返回角色编码、数据范围、可见菜单与权限标识")
+    @GetMapping("/profile")
+    public ApiResponse<Map<String, Object>> profile() {
+        SysUser user = userService.currentUser();
+        Map<String, Object> data = rbacService.profile(user.getId());
+        data.put("role", rbacService.legacyRole(user.getId(), user.getRole()));
+        return ApiResponse.success(data);
     }
 
     @Operation(summary = "修改密码", description = "当前登录用户修改密码")

@@ -17,7 +17,8 @@ import java.io.IOException;
 
 /**
  * JWT Authentication Filter for processing JWT tokens in HTTP requests.
- * This filter extends OncePerRequestFilter to ensure it's executed only once per request.
+ * This filter extends OncePerRequestFilter to ensure it's executed only once
+ * per request.
  */
 @Component
 @RequiredArgsConstructor
@@ -34,11 +35,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     /**
      * Core method that processes the JWT token from the request header.
      *
-     * @param request The incoming HTTP request
-     * @param response The outgoing HTTP response
+     * @param request     The incoming HTTP request
+     * @param response    The outgoing HTTP response
      * @param filterChain The chain of filters to pass the request through
      * @throws ServletException If a servlet-related exception occurs
-     * @throws IOException If an I/O exception occurs
+     * @throws IOException      If an I/O exception occurs
      */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -56,8 +57,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         userDetails, null, userDetails.getAuthorities());
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
+                DataScopeContext.set(tokenProvider.getUserId(token), tokenProvider.getDataScope(token),
+                        tokenProvider.getUnitId(token), tokenProvider.getRoleCodes(token));
             }
         }
-        filterChain.doFilter(request, response);
+        try {
+            filterChain.doFilter(request, response);
+        } finally {
+            DataScopeContext.clear();
+        }
     }
 }

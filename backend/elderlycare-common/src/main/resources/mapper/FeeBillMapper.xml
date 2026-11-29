@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neusoft.elderlycare.mapper.FeeBillMapper">
+
+    <select id="selectFeeBillPage" resultType="com.neusoft.elderlycare.entity.FeeBill">
+        SELECT b.id, b.bill_no, b.elder_id, b.bill_month, b.total_amount, b.paid_amount,
+               b.unpaid_amount, b.status, b.published_at, b.publish_by,
+               b.created_by, b.updated_by, b.create_time, b.update_time,
+               c.name AS elder_name
+        FROM fee_bill b
+        LEFT JOIN customer c ON b.elder_id = c.id AND c.deleted = 0
+        WHERE b.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (b.bill_no LIKE CONCAT('%', #{keyword}, '%')
+                 OR b.bill_month LIKE CONCAT('%', #{keyword}, '%')
+                 OR c.name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY b.create_time DESC
+    </select>
+
+    <!-- P0-2 入住天数折算：老人入住区间（结束日期=该次入住之后最早一次退住；无退住=在住） -->
+    <select id="selectOccupancyIntervals" resultType="java.util.HashMap">
+        SELECT ci.check_in_date AS startDate,
+               (SELECT MIN(co.checkout_date)
+                  FROM check_out co
+                 WHERE co.deleted = 0
+                   AND co.customer_id = ci.customer_id
+                   AND co.checkout_date >= ci.check_in_date) AS endDate
+        FROM check_in ci
+        WHERE ci.deleted = 0
+          AND ci.customer_id = #{elderId}
+          AND ci.check_in_date &lt;= #{monthEnd}
+        ORDER BY ci.check_in_date
+    </select>
+
+    <!-- P0-2 实际消费：生效中的服务购买 × 服务项目单价（含历史生效的包月服务） -->
+    <select id="selectMonthPurchases" resultType="java.util.HashMap">
+        SELECT cs.service_name AS serviceName,
+               cs.price        AS price,
+               cs.period       AS period,
+               MIN(sp.purchase_date) AS firstDate
+        FROM service_purchase sp
+        JOIN care_service cs ON cs.id = sp.service_id AND cs.deleted = 0
+        WHERE sp.deleted = 0
+          AND sp.status IN ('生效中', '有效')
+          AND sp.customer_id = #{elderId}
+          AND sp.purchase_date &lt;= #{monthEnd}
+        GROUP BY cs.id, cs.service_name, cs.price, cs.period
+    </select>
+
+    <!-- P0-2 照护等级（护理费按档匹配） -->
+    <select id="selectCareLevel" resultType="java.lang.String">
+        SELECT care_level FROM customer WHERE id = #{elderId} AND deleted = 0
+    </select>
+
+</mapper>

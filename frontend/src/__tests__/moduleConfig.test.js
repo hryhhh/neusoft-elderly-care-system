@@ -61,6 +61,20 @@ describe('moduleConfig', () => {
       expect(props).toContain('bedNo')
       expect(props).toContain('status')
     })
+
+    it('P0 缺口模块（质量检查/家属服务/餐饮活动/护理闭环/欠费）应已注册字段', () => {
+      const newModules = [
+        'incidents', 'inspection-plans', 'inspection-issues',
+        'care-plans', 'handovers', 'handover-items',
+        'activities', 'activity-participations', 'care-summaries',
+        'family-visits', 'family-communications', 'family-feedbacks',
+        'fee-reminders'
+      ]
+      newModules.forEach(mod => {
+        expect(fieldMap[mod], `新模块 ${mod} 缺字段配置`).toBeDefined()
+        expect(fieldMap[mod].length).toBeGreaterThan(0)
+      })
+    })
   })
 
   describe('getExtraColumns', () => {
@@ -116,7 +130,7 @@ describe('moduleConfig', () => {
   describe('toFields', () => {
     it('应将数组格式转换为对象格式', () => {
       const fields = toFields('beds')
-      expect(fields).toHaveLength(3)
+      expect(fields).toHaveLength(4)
       expect(fields[0]).toEqual({
         prop: 'roomNo',
         label: '房间编号',
@@ -127,6 +141,14 @@ describe('moduleConfig', () => {
       })
     })
 
+    it('床位应包含床位类型字段', () => {
+      const fields = toFields('beds')
+      const bedTypeField = fields.find(f => f.prop === 'bedType')
+      expect(bedTypeField).toBeDefined()
+      expect(bedTypeField.type).toBe('select')
+      expect(bedTypeField.options).toEqual(['普通床', '护理床'])
+    })
+
     it('不存在的模块应返回空数组', () => {
       expect(toFields('nonexistent')).toEqual([])
     })
@@ -135,7 +157,7 @@ describe('moduleConfig', () => {
       const fields = toFields('beds')
       const statusField = fields.find(f => f.prop === 'status')
       expect(statusField.type).toBe('select')
-      expect(statusField.options).toEqual(['空闲', '已入住', '维修中'])
+      expect(statusField.options).toEqual(['空闲', '占用', '预留', '维修'])
       expect(statusField.default).toBe('空闲')
     })
   })

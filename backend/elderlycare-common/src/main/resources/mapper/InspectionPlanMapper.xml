@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neusoft.elderlycare.mapper.InspectionPlanMapper">
+
+    <select id="selectInspectionPlanPage" resultType="com.neusoft.elderlycare.entity.InspectionPlan">
+        SELECT p.id, p.plan_no, p.title, p.check_type, p.plan_date, p.scope, p.checker_id,
+               p.score, p.status, p.remark, p.created_by, p.updated_by, p.create_time, p.update_time,
+               s.name AS checker_name,
+               (SELECT COUNT(*) FROM inspection_issue i WHERE i.plan_id = p.id AND i.deleted = 0) AS issue_count
+        FROM inspection_plan p
+        LEFT JOIN staff s ON p.checker_id = s.id AND s.deleted = 0
+        WHERE p.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (p.plan_no LIKE CONCAT('%', #{keyword}, '%')
+                 OR p.title LIKE CONCAT('%', #{keyword}, '%')
+                 OR p.scope LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY p.plan_date DESC
+    </select>
+
+</mapper>

@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/nursing-items")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','MANAGER','NURSE','USER')")
+@PreAuthorize("hasAnyRole('ADMIN','MANAGER','SUPERVISOR','NURSE')")
 @Tag(name = "护理内容", description = "护理项目管理")
 public class NursingItemController extends BaseCrudController<NursingItem> {
     private final NursingItemService itemService;

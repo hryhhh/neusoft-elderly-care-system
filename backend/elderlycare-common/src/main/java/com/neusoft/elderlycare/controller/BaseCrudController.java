@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.neusoft.elderlycare.annotation.Audit;
 import com.neusoft.elderlycare.common.PageQuery;
 import com.neusoft.elderlycare.util.ExcelUtil;
 import io.swagger.v3.oas.annotations.Operation;
@@ -113,6 +114,7 @@ public abstract class BaseCrudController<T> {
 
     @Operation(summary = "导出Excel", description = "导出当前查询条件下的所有数据为Excel文件")
     @GetMapping("/export")
+    @Audit(module = "数据导出", action = "导出")
     public void export(PageQuery query, HttpServletResponse response, HttpServletRequest request) throws Exception {
         List<T> list = service().list(wrapper(query));
         if (list.isEmpty()) {
@@ -244,12 +246,13 @@ public abstract class BaseCrudController<T> {
         return com.neusoft.elderlycare.common.ApiResponse.success(service().updateById(body));
     }
 
-    @Operation(summary = "删除", description = "根据ID删除数据")
+    @Operation(summary = "删除", description = "根据ID删除数据（关键操作留痕）")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "删除成功"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "数据不存在")
     })
     @DeleteMapping("/{id}")
+    @Audit(module = "通用数据", action = "删除")
     public com.neusoft.elderlycare.common.ApiResponse<Boolean> delete(
             @Parameter(description = "数据ID", required = true, example = "1") @PathVariable Long id) {
         boolean removed = service().removeById(id);

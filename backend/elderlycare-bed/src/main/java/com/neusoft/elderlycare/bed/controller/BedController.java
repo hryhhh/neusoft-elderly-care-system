@@ -7,8 +7,11 @@
     import com.neusoft.elderlycare.common.ApiResponse;
     import com.neusoft.elderlycare.common.PageQuery;
     import com.neusoft.elderlycare.controller.BaseCrudController;
+    import com.neusoft.elderlycare.entity.AuditLog;
     import com.neusoft.elderlycare.entity.Bed;
     import com.neusoft.elderlycare.bed.service.BedService;
+    import com.neusoft.elderlycare.security.DataScopeContext;
+    import com.neusoft.elderlycare.service.impl.AuditLogServiceImpl;
     import io.swagger.v3.oas.annotations.Operation;
     import io.swagger.v3.oas.annotations.Parameter;
     import io.swagger.v3.oas.annotations.tags.Tag;
@@ -22,10 +25,11 @@
     @RestController
     @RequestMapping("/beds")
     @RequiredArgsConstructor
-    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','NURSE')")
-    @Tag(name = "床位管理", description = "床位 CRUD、分配、释放")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','SUPERVISOR')")
+    @Tag(name = "床位管理", description = "床位查询、分配、释放（状态由入住/退住/调床流程写入）")
     public class BedController extends BaseCrudController<Bed> {
         private final BedService bedService;
+        private final AuditLogServiceImpl auditLogService;
 
         @Override
         protected IService<Bed> service() {
@@ -46,6 +50,32 @@
         public ApiResponse<IPage<Bed>> page(PageQuery query) {
             return ApiResponse.success(bedService.pageWithCustomer(query));
         }
+
+        /**
+         * P0-3 关键业务规则(2)：「不允许直接修改床位状态掩盖占用关系」。
+         * 床位状态仅由 CheckIn/CheckOut/调床(BedChangeRecord) 服务写入；
+         * 迁移对账脚本按事实源纠正，不走本接口。
+         */
+        @Override
+        @Operation(summary = "修改(已封禁)", description = "床位状态不允许直接修改,请走入住/退住/调床流程")
+        @PutMapping("/{id}")
+        public ApiResponse<Boolean> update(@PathVariable Long id, @RequestBody Bed body) {
+            try {
+                DataScopeContext.Scope scope = DataScopeContext.current();
+                AuditLog log = new AuditLog();
+                log.setModule("床位管理");
+                log.setAction("直改拦截");
+                log.setBizType("bed");
+                log.setBizId(id);
+                log.setOperatorId(scope == null ? null : scope.userId());
+                log.setDetail("试图 PUT /beds/" + id + " 直接修改床位状态(目标:" + body.getStatus() + "),已按规则(2)拦截");
+                auditLogService.save(log);
+            } catch (Exception ignored) {
+                // 审计失败不改变拦截结果
+            }
+            return new ApiResponse<>(403, "床位状态不允许直接修改:请走入住办理、退住或调床流程(P0-3 审批封禁)", false);
+        }
+
         @Operation(summary = "分配床位", description = "将床位分配给指定客户")
         @PostMapping("/{id}/assign/{customerId}")
         public ApiResponse<Void> assign(@Parameter(description = "床位ID", required = true, example = "1") @PathVariable Long id, @Parameter(description = "客户ID", required = true, example = "1") @PathVariable Long customerId) {

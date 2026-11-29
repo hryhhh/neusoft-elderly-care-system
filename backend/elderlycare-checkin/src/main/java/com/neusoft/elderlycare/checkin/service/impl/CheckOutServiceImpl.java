@@ -6,12 +6,14 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
 import java.io.Serializable;
+import java.util.Map;
 import com.neusoft.elderlycare.common.BusinessException;
 import com.neusoft.elderlycare.common.PageQuery;
 import com.neusoft.elderlycare.entity.CheckIn;
 import com.neusoft.elderlycare.entity.CheckOut;
 import com.neusoft.elderlycare.entity.Customer;
 import com.neusoft.elderlycare.feign.CustomerFeignClient;
+import com.neusoft.elderlycare.feign.FeeFeignClient;
 import com.neusoft.elderlycare.checkin.mapper.CheckOutMapper;
 import com.neusoft.elderlycare.checkin.service.CheckInService;
 import com.neusoft.elderlycare.checkin.service.CheckOutService;
@@ -27,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class CheckOutServiceImpl extends ServiceImpl<CheckOutMapper, CheckOut> implements CheckOutService {
     private final CustomerFeignClient customerFeignClient;
+    private final FeeFeignClient feeFeignClient;
     private final CheckInService checkInService;
     private final CheckOutMapper checkOutMapper;
     private final StateSyncService stateSyncService;
@@ -49,6 +52,32 @@ public class CheckOutServiceImpl extends ServiceImpl<CheckOutMapper, CheckOut> i
 
         if (c.getCheckedIn() == null || c.getCheckedIn() == 0) {
             throw new BusinessException("该客户未入住，不能办理退住");
+        }
+
+        // 1.1 费用结清校验（F2-05 退住与账单联动）：存在未结清账单时阻断退住，
+        // 前端可携带 forceSettle=true 在知情前提下强制退住（转介场景），欠费转入催缴流程。
+        try {
+            Map<String, Object> unpaid = feeFeignClient.unpaidSummary(entity.getCustomerId()).getData();
+            if (unpaid != null && unpaid.get("unpaidCount") != null) {
+                int count = ((Number) unpaid.get("unpaidCount")).intValue();
+                if (count > 0 && !Boolean.TRUE.equals(entity.getForceSettle())) {
+                    throw new BusinessException(String.format(
+                            "该老人存在 %d 笔未结清账单（合计 %s 元），请先完成费用结清；确需强制退住请勾选“强制退住”",
+                            count, unpaid.get("unpaidAmount")));
+                }
+                if (count > 0) {
+                    String note = String.format("强制退住：%d 笔未结清账单（合计 %s 元）转入欠费催缴流程",
+                            count, unpaid.get("unpaidAmount"));
+                    entity.setDischargeSummary(entity.getDischargeSummary() == null
+                            ? note : entity.getDischargeSummary() + "；" + note);
+                    log.info("[退住] 强制退住携带未结清费用: customer={}, unpaid={}", c.getId(), unpaid);
+                }
+            }
+        } catch (BusinessException e) {
+            throw e;
+        } catch (Exception e) {
+            // 费用服务不可用时降级放行并记录，避免阻塞核心退住流程
+            log.warn("[退住] 费用结清校验暂不可用，降级放行: {}", e.getMessage());
         }
 
         // 找到当前活跃的入住记录

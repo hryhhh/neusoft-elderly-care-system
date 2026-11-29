@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neusoft.elderlycare.mapper.IncidentMapper">
+
+    <select id="selectIncidentPage" resultType="com.neusoft.elderlycare.entity.Incident">
+        SELECT i.id, i.elder_id, i.incident_type, i.happen_time, i.level, i.description,
+               i.handle_result, i.notify_flag, i.reporter_id, i.handler_id, i.status,
+               i.created_by, i.updated_by, i.create_time, i.update_time,
+               c.name AS elder_name,
+               s.name AS reporter_name
+        FROM incident i
+        LEFT JOIN customer c ON i.elder_id = c.id AND c.deleted = 0
+        LEFT JOIN staff s ON i.reporter_id = s.id AND s.deleted = 0
+        WHERE i.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (i.incident_type LIKE CONCAT('%', #{keyword}, '%')
+                 OR i.level LIKE CONCAT('%', #{keyword}, '%')
+                 OR c.name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY i.happen_time DESC
+    </select>
+
+    <!-- P0-5 事件通知：老人姓名 + 所属护理单元 -->
+    <select id="selectElderUnitAndName" resultType="java.util.HashMap">
+        SELECT id, name, unit_id AS unitId
+        FROM customer
+        WHERE id = #{elderId} AND deleted = 0
+        LIMIT 1
+    </select>
+
+</mapper>

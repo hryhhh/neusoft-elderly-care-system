@@ -69,6 +69,17 @@
         </div>
       </div>
 
+      <!-- 运营指标（F7-04：入住率/护理完成率/欠费/事件数，含统计口径） -->
+      <div class="ops-cards" v-if="opsCards.length">
+        <el-tooltip v-for="ops in opsCards" :key="ops.label" :content="'口径：' + ops.caliber" placement="top">
+          <div class="ops-card fade-up">
+            <div class="ops-label">{{ ops.label }}</div>
+            <div class="ops-value">{{ ops.value }}<span class="ops-unit">{{ ops.unit }}</span></div>
+            <div class="ops-caliber">口径：{{ ops.caliber }}</div>
+          </div>
+        </el-tooltip>
+      </div>
+
       <!-- 图表区域 -->
       <div class="charts">
         <el-card class="chart-card fade-up" style="animation-delay:0.5s" :body-style="{ padding: 0 }">
@@ -139,6 +150,17 @@ const cards = computed(() => [
   { label: '护理记录', value: stats.value.nursingRecords ?? 0, icon: FirstAidKit },
   { label: '服务订单', value: stats.value.servicePurchases ?? 0, icon: ShoppingCart }
 ])
+
+// 运营指标（F7-04，后端 opsIndicators 附口径说明）
+const opsCards = computed(() => {
+  const ops = stats.value.opsIndicators || {}
+  return [
+    { label: '入住率', value: ops.occupancyRate ?? 0, unit: '%', caliber: ops.occupancyCaliber || '占用床位 / 床位总数' },
+    { label: '护理完成率', value: ops.careCompletionRate ?? 0, unit: '%', caliber: ops.careCompletionCaliber || '已完成护理记录占比' },
+    { label: '欠费账单', value: ops.unpaidBillCount ?? 0, unit: `笔 / ${(ops.unpaidAmount ?? 0)}元`, caliber: ops.arrearsCaliber || '待支付/部分支付账单' },
+    { label: '未结案事件', value: ops.openIncidents ?? 0, unit: '起', caliber: ops.incidentCaliber || '待处置/处置中事件' }
+  ]
+})
 
 // 公共 tooltip 样式
 const tipStyle = {
@@ -432,6 +454,50 @@ const handleResize = () => {
 }
 
 /* ===== 图表区域 ===== */
+.ops-cards {
+  display: flex;
+  gap: 12px;
+  margin: 0 0 16px;
+  flex-wrap: wrap;
+}
+
+.ops-card {
+  flex: 1;
+  min-width: 180px;
+  background: #fff;
+  border: 1px solid #e3ece8;
+  border-radius: 10px;
+  padding: 12px 16px;
+  cursor: default;
+}
+
+.ops-label {
+  font-size: 13px;
+  color: #6b7c74;
+}
+
+.ops-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1f6f54;
+  margin: 4px 0;
+}
+
+.ops-unit {
+  font-size: 12px;
+  font-weight: 400;
+  color: #90a19a;
+  margin-left: 4px;
+}
+
+.ops-caliber {
+  font-size: 11px;
+  color: #9aa8a2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .charts {
   flex: 1;
   display: grid;

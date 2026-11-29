@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
 import java.io.Serializable;
+import com.neusoft.elderlycare.common.BedStatus;
 import com.neusoft.elderlycare.common.BusinessException;
 import com.neusoft.elderlycare.common.PageQuery;
 import com.neusoft.elderlycare.entity.Bed;
@@ -41,7 +42,8 @@ public class CheckInServiceImpl extends ServiceImpl<CheckInMapper, CheckIn> impl
         // 1. Feign 校验（事务外）
         if (entity.getCustomerId() != null) {
             Customer c = customerFeignClient.getById(entity.getCustomerId()).getData();
-            if (c == null) throw new BusinessException("客户不存在");
+            if (c == null)
+                throw new BusinessException("客户不存在");
 
             // 检查是否有「未退住」的入住记录（LEFT JOIN check_out 为空 = 未退住）
             boolean hasActiveCheckIn = checkInMapper.countActiveCheckIn(entity.getCustomerId()) > 0;
@@ -57,7 +59,8 @@ public class CheckInServiceImpl extends ServiceImpl<CheckInMapper, CheckIn> impl
 
         if (entity.getBedId() != null) {
             Bed bed = bedFeignClient.getById(entity.getBedId()).getData();
-            if (bed == null) throw new BusinessException("床位不存在");
+            if (bed == null)
+                throw new BusinessException("床位不存在");
 
             // 检查床位是否有「未退住」的入住记录
             boolean bedOccupied = checkInMapper.countActiveCheckInByBed(entity.getBedId()) > 0;
@@ -66,9 +69,14 @@ public class CheckInServiceImpl extends ServiceImpl<CheckInMapper, CheckIn> impl
             }
 
             // 修复床位残留状态（带重试）
-            if (!"空闲".equals(bed.getStatus())) {
+            if (!BedStatus.isAvailable(bed.getStatus())) {
                 stateSyncService.fixBedResidualState(bed.getId());
             }
+        }
+
+        // UC-D02 异常流程 3（P0-7）：押金未缴时不允许确认入住，可先保存为待办
+        if (entity.getDeposit() == null || entity.getDeposit().signum() <= 0) {
+            throw new BusinessException("押金未缴,不允许确认入住;请先登记押金,或保存为待办后补缴");
         }
 
         // 2. 本地事务：生成编号 + 保存入住记录

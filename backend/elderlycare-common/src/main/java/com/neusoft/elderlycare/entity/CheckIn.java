@@ -28,11 +28,15 @@ public class CheckIn extends BaseEntity {
     private BigDecimal deposit;
     @Schema(description = "经办人", example = "王经理")
     private String operator;
+    @Schema(description = "入住类型", allowableValues = { "长期", "短期", "试住" })
+    private String checkinType;
+    @Schema(description = "入住时照护等级")
+    private String careLevel;
     // 联查非数据库字段
     @Schema(description = "客户姓名（联查字段）")
     @TableField(exist = false)
     private String customerName; // 客户姓名
     @Schema(description = "床位号（联查字段）")
     @TableField(exist = false)
-    private String bedNo;       // 床位号
+    private String bedNo; // 床位号
 }

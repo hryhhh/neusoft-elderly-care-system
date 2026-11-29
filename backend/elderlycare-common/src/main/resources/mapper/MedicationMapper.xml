@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neusoft.elderlycare.mapper.MedicationMapper">
+
+    <select id="selectMedicationPage" resultType="com.neusoft.elderlycare.entity.Medication">
+        SELECT m.id, m.elder_id, m.drug_name, m.dosage, m.usage_desc, m.frequency,
+               m.source, m.start_date, m.stop_date, m.status, m.record_by, m.remark,
+               m.created_by, m.updated_by, m.create_time, m.update_time,
+               c.name AS elder_name
+        FROM medication m
+        LEFT JOIN customer c ON m.elder_id = c.id AND c.deleted = 0
+        WHERE m.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (m.drug_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR m.frequency LIKE CONCAT('%', #{keyword}, '%')
+                 OR c.name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY m.create_time DESC
+    </select>
+
+</mapper>
