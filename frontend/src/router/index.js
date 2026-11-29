@@ -33,7 +33,7 @@ export const menuGroups = [
     groupName: '入住管理',
     icon: 'House',
     children: [
-      { path: 'customers', title: '客户管理', resource: 'customers', icon: 'Avatar', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_NURSE_MANAGER', 'R_SOCIAL_WORKER', 'R_FINANCE'] },
+      { path: 'customers', title: '客户管理', resource: 'customers', icon: 'Avatar', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_NURSE_MANAGER', 'R_FINANCE'] },
       { path: 'beds', title: '床位管理', resource: 'beds', icon: 'House', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_NURSE_MANAGER'] },
       { path: 'rooms', title: '房间管理', resource: 'rooms', icon: 'OfficeBuilding', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_NURSE_MANAGER'] },
       { path: 'bed-changes', title: '床位变更记录', resource: 'bed-changes', icon: 'Switch', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_NURSE_MANAGER'] },
@@ -45,11 +45,11 @@ export const menuGroups = [
     groupName: '老人档案',
     icon: 'Document',
     children: [
-      { path: 'assessments', title: '能力评估', resource: 'assessments', icon: 'CopyDocument', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_NURSE_MANAGER', 'R_SOCIAL_WORKER'] },
-      { path: 'care-level-changes', title: '照护等级变更', resource: 'care-level-changes', icon: 'TrendCharts', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_NURSE_MANAGER', 'R_SOCIAL_WORKER'] },
-      { path: 'family-contacts', title: '家属授权', resource: 'family-contacts', icon: 'User', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_NURSE_MANAGER', 'R_SOCIAL_WORKER'] },
-      { path: 'medications', title: '用药档案', resource: 'medications', icon: 'FirstAidKit', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_NURSE_MANAGER', 'R_SOCIAL_WORKER'] },
-      { path: 'archived-customers', title: '档案归档调阅', icon: 'FolderOpened', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_NURSE_MANAGER', 'R_SOCIAL_WORKER'], archive: true },
+      { path: 'assessments', title: '能力评估', resource: 'assessments', icon: 'CopyDocument', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_NURSE_MANAGER'] },
+      { path: 'care-level-changes', title: '照护等级变更', resource: 'care-level-changes', icon: 'TrendCharts', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_NURSE_MANAGER'] },
+      { path: 'family-contacts', title: '家属授权', resource: 'family-contacts', icon: 'User', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_NURSE_MANAGER'] },
+      { path: 'medications', title: '用药档案', resource: 'medications', icon: 'FirstAidKit', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_NURSE_MANAGER'] },
+      { path: 'archived-customers', title: '档案归档调阅', icon: 'FolderOpened', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_NURSE_MANAGER'], archive: true },
     ]
   },
   // 分组2：出入登记
@@ -131,9 +131,9 @@ export const menuGroups = [
     groupName: '家属服务',
     icon: 'Phone',
     children: [
-      { path: 'family-visits', title: '探视登记', resource: 'family-visits', icon: 'Postcard', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_SOCIAL_WORKER', 'R_FAMILY'] },
-      { path: 'family-communications', title: '沟通记录', resource: 'family-communications', icon: 'ChatLineRound', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_SOCIAL_WORKER', 'R_FAMILY'] },
-      { path: 'family-feedbacks', title: '意见投诉', resource: 'family-feedbacks', icon: 'ChatDotSquare', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_SOCIAL_WORKER', 'R_FAMILY'] },
+      { path: 'family-visits', title: '探视登记', resource: 'family-visits', icon: 'Postcard', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_FAMILY'] },
+      { path: 'family-communications', title: '沟通记录', resource: 'family-communications', icon: 'ChatLineRound', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_FAMILY'] },
+      { path: 'family-feedbacks', title: '意见投诉', resource: 'family-feedbacks', icon: 'ChatDotSquare', roles: ['R_ADMIN', 'R_SUPERVISOR', 'R_FAMILY'] },
     ]
   },
   // 分组6：AI智能服务
